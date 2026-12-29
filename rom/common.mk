@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+﻿# SPDX-License-Identifier: Apache-2.0
 # Native Pixel hardware identity remains available for framework/app compatibility.
 IS_OFFICIAL := true
 HECKER_BUILD_TYPE ?= OFFICIAL
@@ -7,7 +7,11 @@ PRODUCT_PRODUCT_PROPERTIES += \
     ro.heckeros.version=2.0 \
     ro.heckeros.build_type=$(HECKER_BUILD_TYPE) \
     ro.heckeros.maintainer=Hecker \
-    ro.heckeros.device=$(PRODUCT_DEVICE)
+    ro.heckeros.device=$(PRODUCT_DEVICE) \
+    ro.heckeroid.version=1.0 \
+    ro.heckeroid.build_type=$(HECKER_BUILD_TYPE) \
+    ro.heckeroid.maintainer=Hecker \
+    ro.heckeroid.device=$(PRODUCT_DEVICE)
 
 $(call inherit-product, vendor/hecker/floral/suite/suite.mk)
 # Ahead-of-time compile only core, frequently visible UI; keep ordinary apps

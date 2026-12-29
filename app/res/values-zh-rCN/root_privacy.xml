@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+﻿<?xml version='1.0' encoding='utf-8'?>
 <resources>
   <string name="root_privacy_title">应用兼容性</string>
   <string name="root_privacy_summary">为每个已安装应用设置隐私和兼容性选项</string>
@@ -13,8 +13,8 @@
   <string name="compat_bootloader_title">引导加载程序软件属性</string>
   <string name="compat_bootloader_body">通过软件属性向此应用报告引导加载程序已锁定。如果已启用 TrickyStore 并导入有效 keybox，也使用其认证兼容后端。显式 Skip 设置保持有效。这不会实际锁定引导加载程序，也不保证应用兼容。</string>
   <string name="compat_restart_body">更改选项后，请使用下方按钮关闭应用，再重新打开。关闭可能中断下载或丢失未保存的内容。如果保留的进程仍在使用旧设置，请重启手机。</string>
-  <string name="compat_backend_unavailable">此系统尚未启用所需的兼容性支持。请安装匹配的 HeckerOS 版本后再使用这些选项。</string>
-  <string name="compat_protected_app">核心系统 UID 和 HeckerLab 不支持这些选项。</string>
+  <string name="compat_backend_unavailable">此系统尚未启用所需的兼容性支持。请安装匹配的 Heckeroid OS 版本后再使用这些选项。</string>
+  <string name="compat_protected_app">核心系统 UID 和 Heckeroid Lab 不支持这些选项。</string>
   <string name="compat_loading">正在加载已安装应用…</string>
   <string name="compat_load_error">无法加载应用。请重新打开此页面。</string>
   <string name="compat_app_count">%1$d / %2$d 个应用</string>

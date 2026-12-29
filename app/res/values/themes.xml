@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themes_description">21 Wi-Fi and battery styles from the Lunaris Theme Pack. Resources ship with HeckerOS and work offline.</string>
+    <string name="themes_description">21 Wi-Fi and battery styles from the Lunaris Theme Pack. Resources ship with Heckeroid OS and work offline.</string>
     <string name="theme_signal">Signal icons</string>
     <string name="theme_wifi">Wi-Fi icons</string>
     <string name="theme_icons">System icon packs</string>
@@ -10,5 +10,5 @@
     <string name="theme_default_summary">Restore the native appearance for this category</string>
     <string name="theme_apply">Apply</string>
     <string name="theme_apply_message">Apply this style to the current user? Other theme categories keep their selections.</string>
-    <string name="theme_failed">Could not apply the theme. Confirm that the HeckerOS theme resources are installed.</string>
+    <string name="theme_failed">Could not apply the theme. Confirm that the Heckeroid OS theme resources are installed.</string>
 </resources>

@@ -1,5 +1,5 @@
-<resources>
-    <string name="suite_hero_summary">Customize, enhance and unlock your device with HeckerOS features.</string>
+﻿<resources>
+    <string name="suite_hero_summary">Customize, enhance and unlock your device with Heckeroid OS features.</string>
     <string name="lock_screen_title">Lock Screen</string>
     <string name="lock_screen_summary">Face unlock effects, lyrics, wallpaper and charging</string>
     <string name="status_bar_title">Status Bar</string>

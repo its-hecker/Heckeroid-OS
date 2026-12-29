@@ -1,9 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="suite_title">HeckerLab</string>
+    <string name="suite_title">Heckeroid Lab</string>
     <string name="suite_summary">启动器、应用锁、动态感应、游戏模式等</string>
     <string name="suite_intro">让你的 PIXEL 更有个性</string>
-    <string name="suite_hero_summary">通过 HeckerOS 功能，自由定制并提升设备体验。</string>
+    <string name="suite_hero_summary">通过 Heckeroid OS 功能，自由定制并提升设备体验。</string>
     <string name="app_lock_title">应用锁</string>
     <string name="app_lock_summary">使用 3D 人脸或屏幕锁保护所选应用。</string>
     <string name="motion_sense_title">动态感应</string>
@@ -12,7 +12,7 @@
     <string name="ir_title">红外相机</string>
     <string name="ir_summary">查看 Pixel 红外传感器捕捉的画面。</string>
     <string name="credit">由 Hecker 制作</string>
-    <string name="authenticate_title">HeckerLab</string>
+    <string name="authenticate_title">Heckeroid Lab</string>
     <string name="authenticate_subtitle">验证身份以管理应用锁</string>
     <string name="search_apps">搜索应用</string>
     <string name="app_lock_loading">正在加载应用…</string>
@@ -79,8 +79,8 @@
         <item>从容一点，随心定制。</item><item>少一点平凡，多一点自我。</item>
         <item>一点俏皮，满满 Pixel。</item><item>让手机更像你的家。</item>
     </string-array>
-    <string name="about_hecker">HeckerOS 和 Pixel 4 系列移植由 Hecker (@its-hecker) 制作。</string>
-    <string name="about_rom_build">HeckerOS %1$s · %2$s</string>
+    <string name="about_hecker">Heckeroid OS 和 Pixel 4 系列移植由 Hecker (@its-hecker) 制作。</string>
+    <string name="about_rom_build">Heckeroid OS %1$s · %2$s</string>
     <string name="about_build_official">官方版</string>
     <string name="about_build_unofficial">非官方版</string>
     <string name="about_build_unspecified">版本类型未知</string>
@@ -89,7 +89,7 @@
     <string name="about_group">Telegram 社区</string>
     <string name="about_group_summary">交流、反馈和支持 · @Pixel4Roms</string>
     <string name="about_source">项目源码</string>
-    <string name="about_source_summary">GitHub 上的 HeckerOS 开源项目</string>
+    <string name="about_source_summary">GitHub 上的 Heckeroid OS 开源项目</string>
     <string name="about_donate">请 Hecker 喝杯咖啡 ☕</string>
     <string name="about_donate_summary">自愿支持本项目。点按“复制”可复制完整 ID 或地址。</string>
     <string name="about_binance">币安 ID</string>
@@ -98,7 +98,7 @@
     <string name="about_copy_address">复制 %1$s</string>
     <string name="about_link_unavailable">请安装浏览器或 Telegram 以打开链接。</string>
     <string name="about_supporters">社区支持者</string>
-    <string name="about_supporters_summary">感谢每一位为构建服务器提供赞助、帮助 HeckerOS 持续运行的朋友。</string>
+    <string name="about_supporters_summary">感谢每一位为构建服务器提供赞助、帮助 Heckeroid OS 持续运行的朋友。</string>
     <string name="about_credits">基于开源项目构建</string>
     <string name="about_credits_body">基于 PixelOS 和 AOSP。Hecker 启动器源于 RisingOS Revived 的 Ortus Launcher，并包含 LineageOS、crDroid、Lawnchair 等项目的贡献。原始动态感应移植由 Dirty Unicorns 和 Aswin 完成。沙盒功能改编自 AxionOS 和 Infinity-X；AirPods 支持由 LibrePods 提供。源码保留原始许可证与贡献者署名。</string>
     <string name="qs_title">快捷设置</string>
@@ -114,9 +114,9 @@
     <string name="qs_ready">已就绪</string>
     <string name="qs_setup">设置</string>
     <string name="themes_title">主题包</string>
-    <string name="themes_summary">为 Android 17 上的 HeckerOS 适配的 Lunaris 主题。</string>
-    <string name="themes_unavailable">此版本暂不提供 HeckerOS 主题包。</string>
-    <string name="themes_description">Lunaris 主题包中的 21 种 Wi-Fi 和电池样式，随 HeckerOS 提供，可离线使用。</string>
+    <string name="themes_summary">为 Android 17 上的 Heckeroid OS 适配的 Lunaris 主题。</string>
+    <string name="themes_unavailable">此版本暂不提供 Heckeroid OS 主题包。</string>
+    <string name="themes_description">Lunaris 主题包中的 21 种 Wi-Fi 和电池样式，随 Heckeroid OS 提供，可离线使用。</string>
     <string name="theme_signal">信号图标</string>
     <string name="theme_wifi">Wi-Fi 图标</string>
     <string name="theme_icons">系统图标包</string>
@@ -126,7 +126,7 @@
     <string name="theme_default_summary">恢复此类别的系统默认外观</string>
     <string name="theme_apply">应用</string>
     <string name="theme_apply_message">为当前用户应用此样式？其他主题类别将保留当前选择。</string>
-    <string name="theme_failed">无法应用主题。请确认已安装 HeckerOS 主题资源。</string>
+    <string name="theme_failed">无法应用主题。请确认已安装 Heckeroid OS 主题资源。</string>
     <string name="lyrics_title">锁屏歌词</string>
     <string name="lyrics_summary">跟随音乐，逐行显示歌词。</string>
     <string name="lyrics_enable">显示同步歌词</string>
@@ -152,7 +152,7 @@
     <string name="launcher_restart_confirm">立即重启以完成启动器切换？</string>
     <string name="launcher_restart_manual">无法重启。请在本页再次点击“重启设备”。</string>
     <string name="launcher_switch_failed">未能完成切换。请检查默认主屏幕后重试。</string>
-    <string name="launcher_build_missing">切换启动器需要完整的 HeckerOS 版本。</string>
+    <string name="launcher_build_missing">切换启动器需要完整的 Heckeroid OS 版本。</string>
     <string name="launcher_owner_only">请从设备所有者的用户空间切换系统手势提供方。</string>
     <string name="launcher_customize">定制 Hecker 启动器</string>
     <string name="launcher_customize_summary">主屏幕、双击休眠、图标、应用抽屉和最近任务</string>

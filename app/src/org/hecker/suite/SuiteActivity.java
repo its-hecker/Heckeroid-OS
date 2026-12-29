@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+﻿// SPDX-License-Identifier: Apache-2.0
 package org.hecker.suite;
 
 import android.app.Activity;
@@ -68,7 +68,7 @@ public final class SuiteActivity extends Activity {
 
     /** The greeting is a small terminal session that types itself in the first time the page opens. */
     private LinearLayout terminalWindow(boolean animate) {
-        LinearLayout window = SuiteTerminal.window(this, "hecker@" + android.os.Build.DEVICE + ":~/lab");
+        LinearLayout window = SuiteTerminal.window(this, "heckeroid@" + android.os.Build.DEVICE + ":~/lab");
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 12), 0);

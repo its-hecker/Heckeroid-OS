@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tab_customizations">Customizations</string>
     <string name="tab_about">About</string>
@@ -15,8 +15,8 @@
         <item>A little mischief. A lot of Pixel.</item>
         <item>Make yourself at home.</item>
     </string-array>
-    <string name="about_hecker">HeckerOS and Pixel 4 series ports by Hecker (@its-hecker).</string>
-    <string name="about_rom_build">HeckerOS %1$s · %2$s</string>
+    <string name="about_hecker">Heckeroid OS and Pixel 4 series ports by Hecker (@its-hecker).</string>
+    <string name="about_rom_build">Heckeroid OS %1$s · %2$s</string>
     <string name="about_build_official">Official</string>
     <string name="about_build_unofficial">Unofficial</string>
     <string name="about_build_unspecified">Build type unavailable</string>
@@ -25,7 +25,7 @@
     <string name="about_group">Telegram community</string>
     <string name="about_group_summary">Chat, feedback and support · @Pixel4Roms</string>
     <string name="about_source">Project source</string>
-    <string name="about_source_summary">HeckerOS open-source project on GitHub</string>
+    <string name="about_source_summary">Heckeroid OS open-source project on GitHub</string>
     <string name="about_donate">Buy Hecker a coffee ☕</string>
     <string name="about_donate_summary">Optional support for the project. Tap Copy to copy the exact ID or address.</string>
     <string name="about_binance">Binance ID</string>
@@ -36,7 +36,7 @@
     <string name="about_copy_address">Copy %1$s</string>
     <string name="about_link_unavailable">Install a browser or Telegram to open this link.</string>
     <string name="about_supporters">Community supporters</string>
-    <string name="about_supporters_summary">Thanks to everyone who donated toward the build server and helped keep HeckerOS going.</string>
+    <string name="about_supporters_summary">Thanks to everyone who donated toward the build server and helped keep Heckeroid OS going.</string>
     <string-array name="about_supporters_list" translatable="false">
         <item>lspdsb</item>
         <item>PaddyBraun</item>

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+﻿// SPDX-License-Identifier: Apache-2.0
 package org.hecker.suite;
 
 import android.app.Activity;
@@ -22,7 +22,7 @@ final class SuiteAbout {
     private SuiteAbout() {}
 
     static void populate(Activity activity, LinearLayout page, SuiteTerminal terminal, boolean animate) {
-        LinearLayout window = SuiteTerminal.window(activity, "hecker@" + android.os.Build.DEVICE + ":~/support");
+        LinearLayout window = SuiteTerminal.window(activity, "heckeroid@" + android.os.Build.DEVICE + ":~/support");
         LinearLayout body = new LinearLayout(activity);
         body.setOrientation(LinearLayout.VERTICAL);
         body.setPadding(Ui.dp(activity, 16), Ui.dp(activity, 14), Ui.dp(activity, 16), Ui.dp(activity, 14));
@@ -42,7 +42,7 @@ final class SuiteAbout {
         Ui.actionCard(activity, page, R.string.about_group, R.string.about_group_summary,
                 v -> open(activity, "https://t.me/Pixel4Roms"));
         Ui.actionCard(activity, page, R.string.about_source, R.string.about_source_summary,
-                v -> open(activity, "https://github.com/its-hecker/HeckerOS"));
+                v -> open(activity, "https://github.com/its-hecker/Heckeroid-OS"));
         // Keep the page compact; reveal the exact original donation details only when requested,
         // with the existing selectable/copy actions.
         android.widget.Button support = Ui.button(activity);

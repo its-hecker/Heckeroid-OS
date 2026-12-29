@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <resources>
-    <string name="hecker_about_rom">HeckerOS %1$s</string>
+    <string name="hecker_about_rom">Heckeroid OS %1$s</string>
     <string name="hecker_about_tagline">BEYOND ORDINARY.</string>
     <string name="hecker_about_official">Official</string>
     <string name="hecker_about_unofficial">Unofficial</string>
@@ -17,7 +17,7 @@
     <string name="hecker_about_maintainer">Maintained by %1$s</string>
     <string name="hecker_about_community">Meet Hecker &amp; the community</string>
     <string name="hecker_about_unavailable">Unavailable</string>
-    <string name="hecker_about_brand">HeckerOS</string>
+    <string name="hecker_about_brand">Heckeroid OS</string>
     <string name="hecker_about_version_line">Version %1$s · Android %2$s</string>
     <string name="hecker_about_device_name">Device name</string>
     <string name="hecker_about_android_version">Android version</string>
