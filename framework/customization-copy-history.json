@@ -78,7 +78,8 @@
     "673472671691f914a408ec1ff3681e98e3e37f0a"
   ],
   "packages/apps/Settings/src/com/android/settings/hecker/HeckerBrandPreference.java": [
-    "6f5ddd26068e7b517bc83b72189993087b28fc86"
+    "6f5ddd26068e7b517bc83b72189993087b28fc86",
+    "6c86c25f3d225a9f868e95bc91d8cf985d9abbea"
   ],
   "packages/apps/Settings/src/com/android/settings/hecker/HeckerHomeDecoration.java": [
     "fd89cc5835425bff36c980c5d8e8bdb5c6b517d9",
@@ -95,7 +96,9 @@
     "ca0de473fd30634dea9643d4b87ac3de476f45bb"
   ],
   "packages/apps/Settings/res/values/hecker_strings.xml": [
-    "302bf3412d1f63bf8710f9ec3197abf15762f74a"
+    "302bf3412d1f63bf8710f9ec3197abf15762f74a",
+    "e6755312aa9263ee17a8e12a537304cb72bc5837",
+    "84ef76628e1320dcc5b54a16ce154be5523e1669"
   ],
   "packages/apps/Settings/res/values/hecker_colors.xml": [
     "cb0f40c0a8e89448df5fb77bb9384f1f3a44e78f",
@@ -119,7 +122,9 @@
     "536fc0dfe8d0301253694e40b70abfbca53d90e4"
   ],
   "packages/apps/Settings/res/layout/hecker_brand_preference.xml": [
-    "a7eac5fcc47fa9a0b65a720606ab8c32480eb0c7"
+    "a7eac5fcc47fa9a0b65a720606ab8c32480eb0c7",
+    "5ce13c2c3e67df85bec1975017a7084442412fba",
+    "f31169cae782c0622b4dbd5c3caf2da669ed8b31"
   ],
   "packages/apps/Settings/res/drawable/hecker_text.xml": [
     "a8773b27e38625a8302507e1452f1594be7af39a"
@@ -148,7 +153,9 @@
   "packages/apps/Settings/res/values/hecker_about.xml": [
     "baa4ffbf0378f96989063ecbadf6a918abc9a367",
     "b045327677f68551c7ce53f40c194da336509146",
-    "8542a45757e6ee3354232568e00a0953a3f4c328"
+    "8542a45757e6ee3354232568e00a0953a3f4c328",
+    "efe59408b897cbc4864a302de235c4960a57b42d",
+    "84d3178ab2947c9a049667b5b391ced899a95730"
   ],
   "packages/apps/Settings/res/drawable/hecker_about_badge.xml": [
     "13ce12648574681cc80aef09c067d6fee26f2096"
@@ -162,7 +169,8 @@
   ],
   "packages/apps/Settings/src/com/android/settings/hecker/HeckerAboutPhonePreference.java": [
     "19e0f05a03cb342192a98c411420f5572b8d0da9",
-    "b57b5f90af7c0303274283796ec65469464bbe4a"
+    "b57b5f90af7c0303274283796ec65469464bbe4a",
+    "607089c04c62cf301e56b27e9c4e55a7f9b1d37a"
   ],
   "packages/apps/Settings/src/com/android/settings/hecker/HeckerPhoneArtView.java": [
     "ec19450074e3ee432a4365be162f67c99eff4a16"
@@ -376,7 +384,9 @@
   ],
   "packages/apps/Settings/res/values-zh-rCN/hecker_strings.xml": [
     "099dffcea066f7b3daec6c8a202f2e0d99b0688f",
-    "6696a647e4075a96b09d51b3c35e80213764b649"
+    "6696a647e4075a96b09d51b3c35e80213764b649",
+    "388fe9d16872e0d06f6634c51e932a8819d75464",
+    "6f74168a63ec5c74a1382493b3520378630dc000"
   ],
   "packages/apps/Settings/src/com/android/settings/hecker/HeckerHomepageStyle.java": [
     "83fc96ce5a12fb465ba90737be68d368ac4420d2",
@@ -426,7 +436,9 @@
     "3b6fe19b7b32574ba0ab77aa6462100861bca840"
   ],
   "packages/apps/Settings/res/values-ru/hecker_ru.xml": [
-    "a4fd97cecf1565b73dfa06ad3547ccb4a848d744"
+    "a4fd97cecf1565b73dfa06ad3547ccb4a848d744",
+    "8d08837b7690c36a6e954041e6d76b320a64659c",
+    "adcf879223719a578361ae7c3fb3566d6751e40e"
   ],
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerXMorphClock.kt": [
     "7b00ea946b479e3b2dd26a52846049c86f8d26b6",
