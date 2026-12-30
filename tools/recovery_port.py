@@ -19,6 +19,9 @@ def recovery_plan(rom, revert=False):
         original = (ROOT / "recovery/upstream" / (density + ".png")).read_bytes()
         replacement = (ROOT / "recovery" / relative).read_bytes()
         if not path.exists() or path.read_bytes() not in (original, replacement):
+            # LineageOS-based Heckeroid OS ships LineageOS recovery logo artwork instead of PixelOS's.
+            if (rom / "vendor/lineage").is_dir() and not (rom / "vendor/custom").is_dir():
+                continue
             raise ValueError("Preserving unfamiliar recovery artwork: " + str(path))
         expected = original if revert else replacement
         if path.read_bytes() != expected:

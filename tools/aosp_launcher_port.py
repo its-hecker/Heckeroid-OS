@@ -21,6 +21,9 @@ def add_permissions(manifest,permissions):
 def aosp_launcher_plan(rom, replace, revert=False):
     source=rom/SOURCE
     if not source.is_dir():return {}
+    # HeckerLauncher is retired/filtered out in suite.mk; LineageOS Launcher3 uses different sources.
+    if (rom / 'vendor/lineage').is_dir() and not (rom / 'vendor/custom').is_dir():
+        return {}
     patches=json.loads((ROOT/'aosp-launcher/patches.json').read_text())
     changes={}
     for relative,pairs in patches.items():

@@ -47,6 +47,8 @@ def customization_plan(rom, replace, revert=False, *, pending_changes=None):
                             raise ValueError("Duplicate historical adapter: " + str(path))
                         target = target.replace(previous, pair["new"], 1)
                         break
+            if pair.get("optional") and pair["old"] not in target and pair["new"] not in target:
+                continue
             target = replace(target, pair["old"], pair["new"], str(path), revert)
         if not revert and relative == SYSTEM_SERVER:
             verify_theme_service_startup(target)
