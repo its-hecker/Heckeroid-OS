@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <string name="battery_appearance_title">电池外观</string>
     <string name="battery_colors_title">根据电量变色</string>
     <string name="battery_size_title">电池图标大小</string>

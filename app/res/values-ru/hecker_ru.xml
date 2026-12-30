@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="custom_clock_title">Свои часы экрана блокировки</string>
     <string name="custom_clock_summary">Заменяет стандартные часы и дату геометрическими цифровыми часами. Выключите, чтобы вернуть часы из раздела «Обои и стиль». Под текстом песен сохраняется отдельное место.</string>

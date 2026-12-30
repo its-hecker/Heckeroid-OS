@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <string name="aod_clock_size">息屏时钟大小</string>
     <string name="aod_clock_size_summary">独立调整息屏时钟的大小。大时钟会限制在原生时钟区域内，并保留防烧屏保护。</string>
     <string name="qs_blur_strength">背景模糊强度</string>

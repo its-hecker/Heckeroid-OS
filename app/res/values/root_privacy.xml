@@ -1,4 +1,4 @@
-﻿<?xml version='1.0' encoding='utf-8'?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
   <string name="root_privacy_title">App compatibility</string>
   <string name="root_privacy_summary">Privacy and compatibility options for each installed app</string>

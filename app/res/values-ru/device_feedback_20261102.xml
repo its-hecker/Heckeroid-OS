@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <string name="aod_clock_size">Размер часов на AOD</string>
     <string name="aod_clock_size_summary">Размер часов на постоянно включённом экране задаётся отдельно от экрана блокировки. Крупные часы остаются в штатной области с защитой от выгорания.</string>
     <string name="qs_blur_strength">Интенсивность размытия фона</string>

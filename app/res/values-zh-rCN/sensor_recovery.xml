@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sensor_recovery_title">传感器恢复</string>
     <string name="sensor_recovery_summary">重新连接卡住的距离传感器并测试远近读数</string>

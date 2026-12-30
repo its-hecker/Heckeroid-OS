@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <color name="gamespace_launcher_background">#4336C7</color>
     <string name="aod_clock_size">AOD clock size</string>
     <string name="aod_clock_size_summary">Set the always-on clock size independently of the lock screen. Large sizes fit within the native clock area and retain burn-in protection.</string>

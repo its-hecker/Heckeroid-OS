@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <string name="battery_appearance_title">Battery appearance</string>
     <string name="battery_colors_title">Color by battery level</string>
     <string name="battery_size_title">Battery icon size</string>

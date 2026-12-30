@@ -1,4 +1,4 @@
-﻿# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: Apache-2.0
 PRODUCT_MAKEFILES := \
     $(LOCAL_DIR)/heckeroid_coral.mk \
     $(LOCAL_DIR)/hecker_coral.mk \

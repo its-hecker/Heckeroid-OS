@@ -1,4 +1,4 @@
-﻿# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: Apache-2.0
 # Native Pixel hardware identity remains available for framework/app compatibility.
 IS_OFFICIAL := true
 HECKER_BUILD_TYPE ?= OFFICIAL

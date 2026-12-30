@@ -1,4 +1,4 @@
-﻿<?xml version='1.0' encoding='utf-8'?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
   <string name="root_privacy_title">应用兼容性</string>
   <string name="root_privacy_summary">为每个已安装应用设置隐私和兼容性选项</string>
