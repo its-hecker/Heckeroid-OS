@@ -73,6 +73,8 @@ This repository holds the **Heckeroid Lab** suite app (`org.hecker.suite`), ROM 
 Run on a Linux build host with `repo`, `git-lfs`, `python3`, and a standard LineageOS build environment:
 
 ```bash
+mkdir -p ~/heckeroid-coral
+cd ~/heckeroid-coral
 repo init -u https://github.com/its-hecker/heckeroid_android.git -b lineage-24.0 --git-lfs
 git clone https://github.com/its-hecker/Heckeroid-OS-Coral-Local-Manifest.git .repo/local_manifests
 repo sync -c --no-clone-bundle --no-tags -j$(nproc)
