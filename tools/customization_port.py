@@ -23,6 +23,9 @@ def customization_plan(rom, replace, revert=False, *, pending_changes=None):
     pending_changes = pending_changes or {}
     for relative, pairs in json.loads((ROOT / "framework/customization-patches.json").read_text()).items():
         path = rom / relative
+        # PixelOS-only vendor/custom adapters do not exist on LineageOS-based Heckeroid OS.
+        if relative.startswith("vendor/custom/") and not path.is_file():
+            continue
         current = path.read_text()
         # Compose with earlier adapters in the same atomic plan. Reading only
         # disk here would overwrite the App Lock permission in the manifest
