@@ -1,4 +1,4 @@
-﻿#
+#
 # SPDX-FileCopyrightText: The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -8,6 +8,7 @@
 TARGET_FACE_UNLOCK_SUPPORTED := false
 TARGET_PROVIDES_FACE_UNLOCK_HAL := true
 PRODUCT_NO_CAMERA := true
+TARGET_EXCLUDES_AUDIOFX := true
 TARGET_SCREEN_WIDTH := 1440
 TARGET_SCREEN_HEIGHT := 3040
 TARGET_BOOTANIMATION := vendor/hecker/floral/suite/bootanimation/bootanimation.zip
@@ -28,6 +29,10 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/handheld_vendor.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/telephony_vendor.mk)
 
 include device/google/coral/coral/device.mk
+
+# Core minimal Google Apps (MindTheGapps Android 17 / cinnamonbun).
+$(call inherit-product, vendor/gapps/arm64/arm64-vendor.mk)
+
 $(call inherit-product, vendor/hecker/floral/suite/rom/common.mk)
 
 PRODUCT_BRAND := google
@@ -44,3 +49,7 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
     DeviceProduct=coral
 
 $(call inherit-product, vendor/google/coral/coral-vendor.mk)
+
+# Original Google Camera 8.7.250 split set; remove LineageOS Aperture, AOSP Camera2, and AudioFX.
+$(call inherit-product, vendor/hecker/floral/suite/prebuilts/google-camera/camera.mk)
+PRODUCT_PACKAGES := $(filter-out Aperture Camera2 AudioFX,$(PRODUCT_PACKAGES))
