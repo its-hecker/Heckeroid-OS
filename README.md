@@ -52,7 +52,7 @@ This repository holds the **Heckeroid Lab** suite app (`org.hecker.suite`), ROM 
   - Terminal-styled **Heckeroid Lab** hub (`heckeroid@<device>:~/lab`) with grouped sections and an About / Support page (`~/support`).
   - **Game Space** with floating pill, danmaku notifications, and draggable dashboard scrollbar.
   - **HeckerVPN** with WireGuard profile import, per-profile app routing, QS tile, and terminal-style connection tests.
-  - **HeckerVault**, **NetLab**, and **Recovery 2.0**.
+  - **HeckerVault**, **NetLab**, and **rebranded LineageOS recovery**.
   - English, Russian, and Simplified Chinese localization.
 - **System UI, Display & Fonts**
   - Hecker Quick Settings layout, single glass shade surface, one-swipe shade dismiss, and frame-equivalent blur coalescing.
@@ -95,7 +95,7 @@ bash .repo/local_manifests/build.sh
 | `bootanimation/` | Custom `bootanimation.zip` and build notes |
 | `settings/`, `themes/`, `fonts/`, `configs/` | Overlays, themes, Cyrillic/emoji fonts, and system configs |
 | `motion/`, `launcher/`, `aosp-launcher/`, `ims/` | Motion Island, launcher assets/overlays, and IMS configuration |
-| `vault/`, `vpn/`, `netlab/`, `recovery/` | HeckerVault, HeckerVPN, NetLab, and Recovery 2.0 components |
+| `vault/`, `vpn/`, `netlab/`, `recovery/` | HeckerVault, HeckerVPN, NetLab, and rebranded recovery assets/UI |
 | `native-compat/`, `framework/`, `flags/` | Native Bionic compatibility patches, framework helpers, and flags |
 | `integration/`, `migration/`, `tools/`, `tests/` | Source integration scripts, validation tools, and host tests |
 | `docs/` | Feature specs, design notes, and historical HeckerOS 2.0 logs |
@@ -118,7 +118,7 @@ python3 integration/tools/validate.py
 ## Documentation Index
 
 - **Suite & Design:** [Suite overview](docs/Suite.md) · [Origins & provenance](docs/Origins.md) · [Settings design](settings/README.md) · [Boot animation](bootanimation/README.md)
-- **Features:** [Game Space](docs/game-booster.md) · [HeckerVPN](docs/heckervpn-2026-11-04.md) · [HeckerVault](docs/heckervault-2026-11-06.md) · [NetLab](docs/network-lab.md) · [Motion Island](docs/motion-island.md) · [Recovery 2.0](docs/hecker-recovery-2.0.md) · [IMS defaults](ims/README.md)
+- **Features:** [Game Space](docs/game-booster.md) · [HeckerVPN](docs/heckervpn-2026-11-04.md) · [HeckerVault](docs/heckervault-2026-11-06.md) · [NetLab](docs/network-lab.md) · [Motion Island](docs/motion-island.md) · [Recovery branding](recovery/README.md) · [IMS defaults](ims/README.md)
 - **Integrity & Compatibility:** [App compatibility](docs/app-compatibility.md) · [Spoofing hub](docs/spoofing-hub.md) · [Face & integrity](docs/face-integrity.md) · [Coral root privacy](docs/coral-root-privacy.md)
 - **Hardware & Build Notes:** [Display flicker mitigation](docs/floral-display-flicker.md) · [Development ADB](rom/adb/README.md)
 - **Historical HeckerOS 2.0 Logs:** [Release 1.5 notes](docs/release-1.5-2026-11-06.md) · [XDA improvements (2026-11-08)](docs/xda-improvements-2026-11-08.md)
