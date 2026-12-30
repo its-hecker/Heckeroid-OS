@@ -14,7 +14,7 @@ public final class NetLabService extends Service {
         String[] packages = getPackageManager().getPackagesForUid(uid);
         if (!NetLabAccess.allows(UserHandle.getUserHandleForUid(uid).getIdentifier(), packages, true,
                 getPackageManager().checkSignatures(uid, android.os.Process.myUid()) == PackageManager.SIGNATURE_MATCH))
-            throw new SecurityException("Owner-user Hecker Suite only");
+            throw new SecurityException("Owner-user Heckeroid Lab only");
     }
     private Bundle call(String operation, String mac, long duration) {
         enforce();
@@ -25,7 +25,7 @@ public final class NetLabService extends Service {
     private NetLabEngine engine(boolean localNetwork) {
         enforce();
         if (localNetwork && checkCallingPermission("android.permission.ACCESS_LOCAL_NETWORK") != PackageManager.PERMISSION_GRANTED)
-            throw new SecurityException("Grant Hecker Suite local-network access first");
+            throw new SecurityException("Grant Heckeroid Lab local-network access first");
         NetLabEngine engine = ((NetLabApplication) getApplication()).engine();
         if (engine == null) throw new SecurityException("Owner user only"); return engine;
     }

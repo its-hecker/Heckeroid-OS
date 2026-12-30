@@ -41,7 +41,7 @@ public final class ThemePackActivity extends Activity {
         try {
             catalog.put(new JSONObject().put("id","hecker_living_flow_battery")
                 .put("name",getString(R.string.flow_battery_title)).put("description",getString(R.string.flow_battery_summary))
-                .put("author","HeckerOS").put("category","battery_style")
+                .put("author","Heckeroid OS").put("category","battery_style")
                 .put("overlays",new JSONArray().put(new JSONObject().put("componentId","battery_style")
                     .put("packageName","org.hecker.theme.battery.livingflow").put("enabled",true))));
         } catch(org.json.JSONException impossible) { throw new IllegalStateException(impossible); }
@@ -99,7 +99,7 @@ public final class ThemePackActivity extends Activity {
             String pkg = overlays.getJSONObject(n).getString("packageName");
             ApplicationInfo info = getPackageManager().getApplicationInfo(pkg, 0);
             if ((info.flags & ApplicationInfo.FLAG_SYSTEM) == 0 || getPackageManager().checkSignatures("android", pkg) != PackageManager.SIGNATURE_MATCH) {
-                throw new SecurityException("Theme resources must be built and signed by HeckerOS");
+                throw new SecurityException("Theme resources must be built and signed by Heckeroid OS");
             }
         }
     }

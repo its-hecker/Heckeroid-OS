@@ -1,7 +1,7 @@
 # HeckerVault
 
-Hecker Lab → HeckerVault. An original, offline Android 17 backup controller and
-native BackupTransport, built and platform-signed with HeckerOS. No root grant,
+Heckeroid Lab → HeckerVault. An original, offline Android 17 backup controller and
+native BackupTransport, built and platform-signed with Heckeroid OS. No root grant,
 Shizuku session or separate backup app is needed.
 
 The local dashboard uses dark joined cards, blue pill actions, a searchable
@@ -143,7 +143,7 @@ an old key automatically.
 
 `HeckerVault` is selected by `suite.mk`, alongside the existing Suite. Its
 system_ext permission/default-permission/sysconfig modules are required by Soong.
-The Hecker Lab tile opens the signature-protected controller; only the system
+The Heckeroid Lab tile opens the signature-protected controller; only the system
 backup service can bind its transport. The ROM allowlists the existing platform
 Android storage permission for the Vault process. A guarded preparation adapter also
 allows this exact, platform-signed owner-user process to access installed packages'

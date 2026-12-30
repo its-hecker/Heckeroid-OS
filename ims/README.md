@@ -6,7 +6,7 @@ defaults and a dedicated IMS APN for Jazz (41001), Jazz/Warid (41007), Ufone
 the visited country or currently registered network does not select the policy.
 
 **Validation status: source/API checks only. Working VoLTE and VoWiFi on these
-five SIM identities have not been established on HeckerOS or either phone.**
+five SIM identities have not been established on Heckeroid OS or either phone.**
 
 ## Source integration
 
@@ -56,7 +56,7 @@ after any such update.
 
 ## Indicators
 
-Hecker Suite > Status bar > Calling indicators has separate **Show VoLTE icon**
+Heckeroid Lab > Status bar > Calling indicators has separate **Show VoLTE icon**
 and **Show VoWiFi icon** switches, both initially enabled. Each active normal
 SIM gets its own native SystemUI icon slot. Registration and MMTEL voice
 capability must both be present. The registered bearer determines the icon;

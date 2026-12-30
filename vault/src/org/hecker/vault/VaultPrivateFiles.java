@@ -17,7 +17,7 @@ final class VaultPrivateFiles {
             throw new IOException("Invalid private file session");
         IBinder binder = (IBinder) Class.forName("android.os.ServiceManager").getMethod("getService", String.class)
                 .invoke(null, VaultFilesProtocol.SERVICE);
-        if (binder == null) throw new IOException("Private-file service is unavailable; install the matching HeckerOS build");
+        if (binder == null) throw new IOException("Private-file service is unavailable; install the matching Heckeroid OS build");
         JSONArray values = app.getJSONArray("signers"); String[] signers = new String[values.length()];
         for (int i = 0; i < signers.length; i++) signers[i] = values.getString(i);
         Parcel data = Parcel.obtain(), reply = Parcel.obtain();

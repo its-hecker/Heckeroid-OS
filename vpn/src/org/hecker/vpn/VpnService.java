@@ -20,7 +20,7 @@ public final class VpnService extends Service {
             if (UserHandle.getUserHandleForUid(uid).getIdentifier() != 0 || packages == null
                     || !Arrays.asList(packages).contains("org.hecker.suite")
                     || getPackageManager().checkSignatures(uid, android.os.Process.myUid()) != PackageManager.SIGNATURE_MATCH)
-                throw new SecurityException("Owner-user HeckerLab only");
+                throw new SecurityException("Owner-user Heckeroid Lab only");
             VpnEngine engine = ((VpnApplication) getApplication()).engine();
             if (engine == null) throw new SecurityException("Owner user only");
             return engine.call(request);

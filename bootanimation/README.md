@@ -1,21 +1,16 @@
-# HeckerOS 2.0 geometric bootanimation
+# Heckeroid OS bootanimation
 
-The selected visual is the minimal HeckerOs geometric/glitch intro (ivory + pink),
-followed by a smooth, indeterminate pink loading pill moving endlessly left to right
-and back. Black background, centered lettering, no fake progress percentage.
+`bootanimation/bootanimation.zip` is the custom **Heckeroid OS** boot animation,
+wired into `rom/products/heckeroid_coral.mk` via:
 
-Native viewport: **1080 x 2280**, **24 fps**. `part0` has 90 one-time intro
-frames (**3.75s**); `part1` has 72 frames and repeats (**3s** per smooth cycle)
-until Android exits bootanimation. `p 1` allows Android to end the intro early
-if boot is already ready. It never imposes a fixed boot time.
+```makefile
+TARGET_BOOTANIMATION := vendor/hecker/floral/suite/bootanimation/bootanimation.zip
+```
 
-The approved frames are preserved in checksum-locked ZIP chunks in `source/`;
-`python3 tools/build_bootanimation.py --check` reconstructs and checks PNG
-size, frame completeness, ZIP stored compression, SHA-256, and descriptor.
-Build preparation never re-renders artwork. `preview-coral.mp4` previews the
-intro and two loading loops.
+LineageOS 24.0 packages it through the built-in `lineage_bootanimation` Soong
+config (`vendor/lineage/config/BoardConfigSoong.mk`).
 
-`tools/heckeros2_logo_source.py`, `tools/heckeros2_package.py`, and
-`tools/heckeros2_lock_payload.py` are provenance/recreation tools, not run
-on Android or during normal ROM build. The feature is in `product/media` via
-the existing `bootanimation_heckeros` prebuilt, shared by coral and flame.
+`tools/build_bootanimation.py`, `tools/heckeros2_logo_source.py`,
+`tools/heckeros2_package.py`, and `tools/heckeros2_lock_payload.py` are legacy
+provenance/recreation tools retained from HeckerOS 2.0 and are not executed
+during normal Heckeroid OS builds.

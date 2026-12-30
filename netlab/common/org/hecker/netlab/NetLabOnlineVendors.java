@@ -92,7 +92,7 @@ public final class NetLabOnlineVendors implements AutoCloseable {
             // Default routing retains the user's VPN; never bind an Internet lookup to the scanned LAN.
             HttpsURLConnection connection=(HttpsURLConnection)new URL(ENDPOINT+prefix+"/company/name").openConnection();active=connection;
             connection.setConnectTimeout(1500);connection.setReadTimeout(1500);connection.setInstanceFollowRedirects(false);
-            connection.setRequestProperty("Accept","text/plain");connection.setRequestProperty("User-Agent","HeckerOS-NetLab/1");
+            connection.setRequestProperty("Accept","text/plain");connection.setRequestProperty("User-Agent","HeckeroidOS-NetLab/1");
             try{
                 int status=connection.getResponseCode();long retry=0;
                 try{retry=Math.min(21600,Math.max(0,Long.parseLong(connection.getHeaderField("Retry-After"))))*1000;}catch(NumberFormatException ignored){}

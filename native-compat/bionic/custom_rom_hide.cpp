@@ -381,7 +381,7 @@ bool custom_rom_hide_should_hide_prop(const char* name) {
     if (custom_rom_hide_debugging() && (!strcmp(name, "init.svc_debug_pid.adbd")
             || !strcmp(name, "init.svc_debug_pid.adb_root"))) return true;
     if (!custom_rom_hide_enabled()) return false;
-    static const char* const prefixes[] = {"ro.heckeros.", "ro.hecker.", "ro.lineage.",
+    static const char* const prefixes[] = {"ro.heckeroid.", "ro.heckeros.", "ro.hecker.", "ro.lineage.",
         "org.lineageos.", "ro.voltage.", "org.voltage.", nullptr};
     for (const char* const* prefix = prefixes; *prefix; ++prefix)
         if (!strncmp(name, *prefix, strlen(*prefix))) return true;

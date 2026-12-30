@@ -1,10 +1,10 @@
 # Custom Emojis — Evolution X font integration
 
-HeckerLab already has the five-entry emoji picker and the framework parser
+Heckeroid Lab already has the five-entry emoji picker and the framework parser
 support. Stock Android is always available. The optional four entries have
 their own previews and system-wide reboot-applied font fallback. Their matching
 XML resources are included in this source; the font binaries themselves are
-**not** checked into HeckerOS.
+**not** checked into Heckeroid OS.
 
 The exact four corresponding binary files exist in Evolution X's
 `Evolution-X/vendor_extras` source, revision

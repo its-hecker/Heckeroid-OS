@@ -29,7 +29,7 @@ class SettingsFluidSourceTests(unittest.TestCase):
     def test_brand_span_constructed_once_per_preference(self):
         src = (ROOT / "settings/src/com/android/settings/hecker/HeckerBrandPreference.java").read_text()
         constructor, bind = src.split("@Override public void onBindViewHolder(", 1)
-        self.assertIn('new SpannableString("HeckerOS")', constructor)
+        self.assertIn('new SpannableString("Heckeroid OS")', constructor)
         self.assertNotIn("new SpannableString", bind)
         self.assertIn("title.setText(brandedTitle)", bind)
 

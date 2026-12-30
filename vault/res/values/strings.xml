@@ -16,13 +16,13 @@
     <string name="vault_folder">Backup folder</string>
     <string name="vault_choose_folder">Choose backup folder</string>
     <string name="vault_no_folder">Choose a folder in Documents or on a USB drive.</string>
-    <string name="vault_personal">Personal data and HeckerOS</string>
+    <string name="vault_personal">Personal data and Heckeroid OS</string>
     <string name="vault_wifi">Saved Wi-Fi networks</string>
     <string name="vault_contacts">Local contacts</string>
     <string name="vault_messages">SMS and MMS, including attachments</string>
     <string name="vault_calls">Call history</string>
     <string name="vault_wallpapers">Home and lock wallpapers</string>
-    <string name="vault_preferences">HeckerOS preferences</string>
+    <string name="vault_preferences">Heckeroid OS preferences</string>
     <string name="vault_launcher">Hecker Launcher layout (native backup)</string>
     <string name="vault_personal_note">Synced contacts return through their account. RCS chats and live wallpapers are outside this backup format.</string>
     <string name="vault_last_result">Last result</string>
@@ -44,7 +44,7 @@
     <string name="vault_security">Storage and encryption</string>
     <string name="vault_encryption_note">Every snapshot uses password-based AES-256-GCM encryption. Keep the password separately: a clean flash removes local settings, but the password still unlocks the archive. No account or network connection is needed.</string>
     <string name="vault_native_backend">Private app-data backup</string>
-    <string name="vault_native_note">Selected user apps close briefly while HeckerOS saves their private files. This also supports apps whose Android backup agent returns no data. Signing certificates and versions are checked on restore. Protected system apps use Android backup agents when supported.</string>
+    <string name="vault_native_note">Selected user apps close briefly while Heckeroid OS saves their private files. This also supports apps whose Android backup agent returns no data. Signing certificates and versions are checked on restore. Protected system apps use Android backup agents when supported.</string>
     <string name="vault_enable_android">Enable Android backup</string>
     <string name="vault_enable_android_note">Allow Android app-data backups? HeckerVault temporarily selects its local transport during a backup. Your previous backup provider is restored afterwards, when available.</string>
     <string name="vault_android_enabled">Android backup enabled.</string>

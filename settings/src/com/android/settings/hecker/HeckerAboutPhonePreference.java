@@ -119,8 +119,8 @@ public final class HeckerAboutPhonePreference extends Preference {
         String name = Settings.Global.getString(context.getContentResolver(), Settings.Global.DEVICE_NAME);
         value(R.id.hecker_about_model, name == null || name.isBlank() ? Build.MODEL : name);
         value(R.id.hecker_about_version_line, context.getString(R.string.hecker_about_version_line,
-                SystemProperties.get("ro.heckeros.version", unavailable()), Build.VERSION.RELEASE));
-        String buildType = SystemProperties.get("ro.heckeros.build_type", "");
+                SystemProperties.get("ro.heckeroid.version", SystemProperties.get("ro.heckeros.version", unavailable())), Build.VERSION.RELEASE));
+        String buildType = SystemProperties.get("ro.heckeroid.build_type", SystemProperties.get("ro.heckeros.build_type", ""));
         String badge = "OFFICIAL".equalsIgnoreCase(buildType)
                 ? context.getString(R.string.hecker_about_official_build)
                 : "UNOFFICIAL".equalsIgnoreCase(buildType)
@@ -129,7 +129,7 @@ public final class HeckerAboutPhonePreference extends Preference {
         TextView status = (TextView) mCard.findViewById(R.id.hecker_about_build_status);
         status.setText(badge);
         if ("OFFICIAL".equalsIgnoreCase(buildType)) {
-            // Only verified HeckerOS release-channel builds receive an accent
+            // Only verified Heckeroid OS release-channel builds receive an accent
             // pill. Use the system's paired Material You container/on-container
             // colors so contrast stays readable in light and dark themes.
             boolean dark = (context.getResources().getConfiguration().uiMode
@@ -148,7 +148,7 @@ public final class HeckerAboutPhonePreference extends Preference {
             status.setTextColor(context.getColor(R.color.hecker_about_text));
         }
         value(R.id.hecker_about_maintainer_name,
-                SystemProperties.get("ro.heckeros.maintainer", "Hecker"));
+                SystemProperties.get("ro.heckeroid.maintainer", SystemProperties.get("ro.heckeros.maintainer", "Hecker")));
         value(R.id.hecker_about_android, Build.VERSION.RELEASE);
         value(R.id.hecker_about_processor, HeckerAboutPhoneValues.processor(Build.SOC_MODEL, Build.HARDWARE));
         android.app.ActivityManager.MemoryInfo memory = new android.app.ActivityManager.MemoryInfo();
@@ -161,7 +161,7 @@ public final class HeckerAboutPhonePreference extends Preference {
         value(R.id.hecker_about_patch, Build.VERSION.SECURITY_PATCH.isBlank() ? unavailable() : Build.VERSION.SECURITY_PATCH);
         value(R.id.hecker_about_build, Build.DISPLAY);
         SpannableString credits = new SpannableString("\uFFFC  " + context.getString(
-                R.string.hecker_about_credits, SystemProperties.get("ro.heckeros.maintainer", "Hecker")) + "  \uFFFC");
+                R.string.hecker_about_credits, SystemProperties.get("ro.heckeroid.maintainer", SystemProperties.get("ro.heckeros.maintainer", "Hecker"))) + "  \uFFFC");
         Drawable heart = context.getDrawable(R.drawable.hecker_about_heart).mutate();
         Drawable external = context.getDrawable(R.drawable.hecker_about_external).mutate();
         int icon = Math.round(16 * context.getResources().getDisplayMetrics().density);

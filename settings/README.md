@@ -1,9 +1,9 @@
-# HeckerOS Settings design
+# Heckeroid OS Settings design
 
 Adapted to the native Android 17 Settings app at the revision recorded in
 `integration/source-revisions.json`. The latest reference defines a black homepage,
 charcoal rounded groups, coloured icon discs, inset separators, title-only rows and
-a floating Search pill. The HeckerOS hero, maintainer/Suite row, Suite grid and
+a floating Search pill. The Heckeroid OS hero, maintainer/Lab row, Suite grid and
 Display & Personalization hero remain. Light mode uses corresponding light surfaces.
 No reference battery, storage or account readings are hard-coded. See
 [the Settings and depth lockscreen notes](../docs/settings-depth-lockscreen.md).
@@ -60,11 +60,11 @@ build remain part of coral validation. Resource compilation alone is not that te
 
 ## Native About Phone
 
-`MyDeviceInfoFragment` hosts the reference About home: a rounded HeckerOS card,
+`MyDeviceInfoFragment` hosts the reference About home: a rounded Heckeroid OS card,
 editable device name, Android/processor tiles, joined Software information and
 Device information rows, and a centred Credits & legal footer. Its compact native
 toolbar retains back and search. This page has its own light/dark palette; the
-Hecker Suite dashboard is unchanged.
+Heckeroid Lab dashboard is unchanged.
 
 The card uses the media player's shared `MediaGlowSpec`: three blue/lavender
 gradients with the same absolute-time 7.2-second cycle, geometry and colours.
@@ -86,7 +86,7 @@ a recording of Settings running on Coral.
 
 The Official badge and Suite About page both read `ro.heckeros.build_type`.
 Coral sets its release identity before inheriting platform configuration. The
-vendor/custom adapter keeps HeckerOS away from the inherited PixelOS OTA channel;
+vendor/custom adapter kept legacy HeckerOS away from the inherited PixelOS OTA channel;
 an Official maintainer build does not imply an OTA feed or a certification verdict.
 
 Device validation still needs normal/large fonts, dark/light mode, TalkBack,

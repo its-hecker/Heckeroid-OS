@@ -87,7 +87,7 @@ final class VaultTransport extends BackupTransport {
         try{if(fullOutput!=null)fullOutput.close();}catch(IOException ignored){}
         fullInput=null;fullOutput=null;fullFd=null;fullPackage=null;active=null;}
     @Override public synchronized RestoreSet[] getAvailableRestoreSets(){VaultSession s=VaultSession.current;
-        return s!=null&&s.restoring&&!s.cancelled?new RestoreSet[]{new RestoreSet("HeckerVault snapshot","HeckerOS",s.token,getTransportFlags())}:new RestoreSet[0];}
+        return s!=null&&s.restoring&&!s.cancelled?new RestoreSet[]{new RestoreSet("HeckerVault snapshot","Heckeroid OS",s.token,getTransportFlags())}:new RestoreSet[0];}
     @Override public long getCurrentRestoreSet(){VaultSession s=VaultSession.current;return s==null?0:s.token;}
     @Override public synchronized int startRestore(long token,PackageInfo[] packages){
         VaultSession s=VaultSession.current;if(s==null||!s.restoring||s.cancelled||s.token!=token)return TRANSPORT_ERROR;

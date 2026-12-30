@@ -24,9 +24,9 @@ public final class HeckerBrandPreference extends Preference {
         maintainer = "hecker_maintainer".equals(getKey());
         display = "hecker_display_header".equals(getKey());
         if (!maintainer && !display) {
-            SpannableString label = new SpannableString("HeckerOS");
+            SpannableString label = new SpannableString("Heckeroid OS");
             label.setSpan(new ForegroundColorSpan(context.getColor(R.color.hecker_accent)),
-                    6, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    10, 12, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             brandedTitle = label;
         } else {
             brandedTitle = null;

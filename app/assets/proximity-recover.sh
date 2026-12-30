@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: Apache-2.0
-# Root-free client for updated HeckerOS. All authorization and init work stay in the ROM broker.
+# Root-free client for updated Heckeroid OS. All authorization and init work stay in the ROM broker.
 case "${1:---status}" in
     --status) operation=status ;;
     --recover) operation=recover ;;
@@ -8,7 +8,7 @@ case "${1:---status}" in
 esac
 if ! cmd -l 2>/dev/null | grep -q '^[[:space:]]*hecker_sensor_recovery$'; then
     echo 'RESULT=unavailable'
-    echo 'Install the HeckerOS build with the built-in sensor-recovery service.'
+    echo 'Install the Heckeroid OS build with the built-in sensor-recovery service.'
     exit 4
 fi
 output=$(cmd hecker_sensor_recovery "$operation") || { printf '%s\n' "$output"; exit 1; }

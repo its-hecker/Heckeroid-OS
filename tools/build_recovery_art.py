@@ -25,7 +25,7 @@ def build():
         draw.ellipse((left, top, left + width, top + width), outline="#7DAAFF", width=max(1, round(scale)))
         font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", round(23 * scale))
         secondary = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", round(12 * scale))
-        draw.text((size[0] / 2, 100 * scale), "HeckerOS", font=font, fill="#A6C6FF", anchor="mt")
+        draw.text((size[0] / 2, 100 * scale), "Heckeroid OS", font=font, fill="#A6C6FF", anchor="mt")
         draw.text((size[0] / 2, 132 * scale), "RECOVERY", font=secondary, fill="#C4CFDF", anchor="mt")
         target = ROOT / f"recovery/res-{density}/images/logo_image.png"
         target.parent.mkdir(parents=True, exist_ok=True)
