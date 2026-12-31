@@ -50,6 +50,11 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
 
 $(call inherit-product, vendor/google/coral/coral-vendor.mk)
 
+# Standalone plugins own the enhanced Motion Sense and 3D Face Unlock packages.
+# Keep these AFTER every base device/vendor product.
+$(call inherit-product, vendor/hecker/floral/motionsense/motionsense.mk)
+$(call inherit-product, vendor/hecker/floral/faceid/faceid.mk)
+
 # Original Google Camera 8.7.250 split set; remove LineageOS Aperture, AOSP Camera2, and AudioFX.
 $(call inherit-product, vendor/hecker/floral/suite/prebuilts/google-camera/camera.mk)
 PRODUCT_PACKAGES := $(filter-out Aperture Camera2 AudioFX,$(PRODUCT_PACKAGES))
