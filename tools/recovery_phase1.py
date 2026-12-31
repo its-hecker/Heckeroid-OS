@@ -44,12 +44,12 @@ void ScreenRecoveryUI::draw_hecker_install_locked() {
   gr_clear();
 
   // Preserve the existing HeckerOS caracal/Recovery branding.
-  if (default_logo) {
-    const int logo_w = gr_get_width(default_logo.get());
-    const int logo_h = gr_get_height(default_logo.get());
+  if (lineage_logo_) {
+    const int logo_w = gr_get_width(lineage_logo_.get());
+    const int logo_h = gr_get_height(lineage_logo_.get());
     if (logo_w > 0 && logo_h > 0 && logo_w <= w &&
         logo_h < h / 3) {
-      DrawSurface(default_logo.get(), 0, 0, logo_w, logo_h,
+      DrawSurface(lineage_logo_.get(), 0, 0, logo_w, logo_h,
                   (w - logo_w) / 2, margin_height_ + PixelsFromDp(20));
     }
   }
@@ -240,6 +240,7 @@ PREVIOUS_UI_GUARDS = (
 def _upgrade_previous_phase1(source, relative):
     if relative != "recovery_ui/screen_ui.cpp" or "void ScreenRecoveryUI::draw_hecker_install_locked()" not in source:
         return source
+    source = source.replace("default_logo", "lineage_logo_")
     for before, after in PREVIOUS_UI_GUARDS:
         if before in source:
             if source.count(before) != 1 or after in source:

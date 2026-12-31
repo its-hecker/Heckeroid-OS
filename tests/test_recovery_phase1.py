@@ -40,7 +40,7 @@ class RecoveryPhase1Tests(unittest.TestCase):
         source = (self.recovery / "recovery_ui/screen_ui.cpp").read_text()
         self.assertIn("void draw_hecker_install_locked();", header)
         self.assertIn("ScreenRecoveryUI::draw_hecker_install_locked()", source)
-        self.assertIn("if (default_logo)", source)   # Branding is kept.
+        self.assertIn("if (lineage_logo_)", source)   # Branding is kept.
         self.assertIn("progressScopeStart + progress * progressScopeSize", source)
         self.assertIn("Now send the package you want to apply", source)
         self.assertIn("Install from ADB complete", source)
