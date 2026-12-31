@@ -218,6 +218,7 @@ def patch_apns(data, carrier):
                 return data
     apn = encode(1, 2, (carrier["name"] + " IMS").encode())
     apn += encode(2, 2, carrier["ims_apn"].encode()) + encode(3, 0, 7)
+    apn += encode(4, 2, carrier.get("bearer_bitmask", "14|18|20").encode())
     apn += encode(14, 0, PROTOCOLS[carrier["protocol"]])
     apn += encode(15, 0, PROTOCOLS[carrier["protocol"]])
     apn += encode(23, 0, 0) + encode(24, 0, 0)

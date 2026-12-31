@@ -20,6 +20,8 @@ public final class StatusBarSettingsActivity extends Activity {
         toggle(calling, R.string.show_volte_icon, "hecker_show_volte_icon");
         toggle(calling, R.string.show_vowifi_icon, "hecker_show_vowifi_icon");
         page.addView(calling);
+        Ui.actionCard(this, page, R.string.ims_settings_title, R.string.ims_settings_summary,
+                v -> startActivity(new android.content.Intent(this, ImsSettingsActivity.class)));
         Ui.actionCard(this,page,R.string.theme_wifi,R.string.wifi_theme_summary,v->SuitePages.theme(this,1));
         Ui.actionCard(this,page,R.string.theme_battery,R.string.battery_theme_summary,v->SuitePages.theme(this,3));
         LinearLayout battery = Ui.card(this);

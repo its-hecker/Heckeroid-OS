@@ -54,6 +54,10 @@ java -m jdk.compiler/com.sun.tools.javac.Main -d "$suite_test_output" \
 java -cp "$suite_test_output" com.android.systemui.hecker.ImsIconStateTest
 
 java -m jdk.compiler/com.sun.tools.javac.Main -d "$suite_test_output" \
+    app/src/org/hecker/suite/ImsProfile.java tests/ImsProfileTest.java
+java -cp "$suite_test_output" org.hecker.suite.ImsProfileTest
+
+java -m jdk.compiler/com.sun.tools.javac.Main -d "$suite_test_output" \
     framework/qs/HeckerQsTileOrder.java tests/HeckerQsTileOrderTest.java
 java -cp "$suite_test_output" com.android.systemui.hecker.HeckerQsTileOrderTest
 

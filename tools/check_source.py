@@ -37,7 +37,8 @@ def main():
         "android.permission.RECEIVE_BOOT_COMPLETED", "android.permission.MANAGE_ROLE_HOLDERS",
         "android.permission.CHANGE_OVERLAY_PACKAGES", "android.permission.REBOOT",
         "android.permission.WRITE_SECURE_SETTINGS", "android.permission.SET_WALLPAPER",
-        "android.permission.READ_WALLPAPER_INTERNAL"}
+        "android.permission.READ_WALLPAPER_INTERNAL", "android.permission.MODIFY_PHONE_STATE",
+        "android.permission.READ_PRIVILEGED_PHONE_STATE", "android.permission.WRITE_APN_SETTINGS"}
     assert not any("TEST_LOCK_APPS" in p for p in permissions)
     # LAN discovery needs sockets; hotspot administration remains in a separate UID.
     assert not {"android.permission.NETWORK_SETTINGS", "android.permission.TETHER_PRIVILEGED",
@@ -93,7 +94,9 @@ def main():
         "android.permission.REAL_GET_TASKS", "android.permission.START_ACTIVITIES_FROM_BACKGROUND",
         "android.permission.KILL_ALL_BACKGROUND_PROCESSES", "android.permission.FORCE_STOP_PACKAGES",
         "android.permission.CHANGE_OVERLAY_PACKAGES", "android.permission.REBOOT",
-        "android.permission.WRITE_SECURE_SETTINGS", "android.permission.READ_WALLPAPER_INTERNAL"}
+        "android.permission.WRITE_SECURE_SETTINGS", "android.permission.READ_WALLPAPER_INTERNAL",
+        "android.permission.MODIFY_PHONE_STATE", "android.permission.READ_PRIVILEGED_PHONE_STATE",
+        "android.permission.WRITE_APN_SETTINGS"}
     freeform = ET.parse(ROOT / "configs/hecker-suite-freeform.xml").getroot()
     assert [node.get("name") for node in freeform.findall("feature")] == ["android.software.freeform_window_management"]
     assert '"HeckerSuiteFreeformFeature"' in (ROOT / "Android.bp").read_text()

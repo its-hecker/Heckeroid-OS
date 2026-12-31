@@ -1,12 +1,25 @@
-# Pakistan IMS and status-bar indicators
+# IMS (VoLTE / VoWiFi) configuration and status-bar indicators
 
-This source change enables Android VoLTE/Wi-Fi Calling availability, initial
-defaults and a dedicated IMS APN for Jazz (41001), Jazz/Warid (41007), Ufone
-(41003), Zong (41004), and Telenor (41006). The SIM's home identity is used;
-the visited country or currently registered network does not select the policy.
+Heckeroid OS supports **two** complementary layers:
 
-**Validation status: source/API checks only. Working VoLTE and VoWiFi on these
-five SIM identities have not been established on Heckeroid OS or either phone.**
+1. **Runtime, country-agnostic configurator (Heckeroid Lab → Network → IMS & Calling):**
+   `ImsSettingsActivity` lets users in **any country** configure VoLTE, VoWiFi,
+   Wi-Fi-only mode, roaming Wi-Fi Calling, Video Calling (VT), UT/XCAP, Cross-SIM
+   backup calling, optional static ePDG server (`iwlan.epdg_static_address_string`),
+   optional opt-in provisioning override, and a dedicated IMS-only APN (`IP`,
+   `IPV6`, or `IPV4V6`) **independently per SIM slot** (or apply to both SIMs).
+   Overrides are persisted via `CarrierConfigManager.overrideConfig(subId, bundle, true)`.
+   A shortcut is also linked under **Heckeroid Lab → Status bar → Calling indicators**.
+2. **Build-time Pakistan fallback (`ims/pakistan.json` + `tools/pakistan_ims.py`):**
+   Seeds Android VoLTE/Wi-Fi Calling/VT/UT/Cross-SIM availability, initial
+   defaults and a dedicated IMS APN (`bearer_bitmask = "14|18|20"` for
+   LTE/IWLAN/NR) for Jazz (41001), Jazz/Warid (41007), Ufone (41003), Zong
+   (41004), and Telenor (41006). The SIM's home identity is used; the visited
+   country or currently registered network does not select the policy.
+
+**Validation status: source/API and host tests verified. End-to-end VoWiFi and
+dual-SIM VoLTE registration still require on-device radio verification (and
+carrier line activation / compatible modem MBN profiles).**
 
 ## Source integration
 
@@ -16,15 +29,18 @@ would miss the selected configuration provider. `tools/pakistan_ims.py` updates
 the matching records in the existing `others.pb` during Suite preparation. It
 validates the SIM mappings from `carrier_list.pb`, keeps every unrelated carrier
 record and existing APN byte-for-byte, and increments effective carrier/file
-versions. Missing IMS APNs get a separate `ims`-only entry; internet and MMS APNs
-are retained. Existing IMS APNs and their authentication/protocol are retained.
+versions. Missing IMS APNs get a separate `ims`-only entry with LTE/IWLAN/NR
+bearer coverage (`14|18|20`); internet and MMS APNs are retained. Existing IMS
+APNs and their authentication/protocol are retained.
 
-`ims/pakistan.json` is the reviewed, narrow policy. The added APNs are initial
-test configurations, not carrier-verified modem profiles. Jazz uses IPv4 based
-on published field reports; the other initial candidates use IPv4/IPv6. These
-must be checked on the respective SIMs before release. Carrier provisioning,
-entitlement, emergency routing and roaming policies are retained. Previously
-saved user choices override initial defaults.
+`ims/pakistan.json` (revision 2) is the reviewed, narrow build-time fallback.
+The added APNs are initial test configurations, not carrier-verified modem
+profiles. Jazz uses IPv4 based on published field reports; the other initial
+candidates use IPv4/IPv6. Users can override the APN protocol, ePDG host, and
+feature toggles live per SIM in **Heckeroid Lab → Network → IMS & Calling**
+without rebuilding. Carrier provisioning, entitlement, emergency routing and
+roaming policies remain retained in build-time defaults. Previously saved user
+choices override initial defaults.
 
 The normal preparation entry point includes these changes:
 

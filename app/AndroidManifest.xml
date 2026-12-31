@@ -42,6 +42,9 @@
     <uses-permission android:name="android.permission.CHANGE_OVERLAY_PACKAGES" />
     <uses-permission android:name="android.permission.REBOOT" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <uses-permission android:name="android.permission.MODIFY_PHONE_STATE" />
+    <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
+    <uses-permission android:name="android.permission.WRITE_APN_SETTINGS" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application android:label="@string/suite_title"
         android:icon="@drawable/ic_suite" android:theme="@style/SuiteTheme"
@@ -138,6 +141,7 @@
         </service>
         <activity android:name=".NetworkLabActivity" android:exported="false" android:label="@string/netlab_title" />
         <activity android:name=".HeckerVpnActivity" android:exported="false" android:label="@string/vpn_title" />
+        <activity android:name=".ImsSettingsActivity" android:exported="false" android:label="@string/ims_settings_title" />
         <service android:name=".HeckerVpnTileService" android:exported="true"
             android:label="@string/vpn_title" android:icon="@drawable/ic_vpn"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">

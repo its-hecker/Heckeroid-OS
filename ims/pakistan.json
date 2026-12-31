@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "carriers": {
     "41001": {"name": "Jazz", "ims_apn": "ims", "protocol": "IP"},
     "41003": {"name": "Ufone", "ims_apn": "ims", "protocol": "IPV4V6"},
@@ -14,7 +14,13 @@
     "hide_enhanced_4g_lte_bool": false,
     "carrier_wfc_ims_available_bool": true,
     "carrier_default_wfc_ims_enabled_bool": true,
-    "editable_wfc_mode_bool": true
+    "carrier_wfc_supports_wifi_only_bool": true,
+    "editable_wfc_mode_bool": true,
+    "carrier_vt_available_bool": true,
+    "carrier_supports_ss_over_ut_bool": true,
+    "carrier_cross_sim_ims_available_bool": true,
+    "hide_ims_apn_bool": false,
+    "show_ims_registration_status_bool": true
   },
   "int_configs": {
     "carrier_default_wfc_ims_mode_int": 2

@@ -57,15 +57,22 @@ class PakistanImsTest(unittest.TestCase):
             self.assertEqual(values["carrier_volte_available_bool"], 1)
             self.assertEqual(values["carrier_wfc_ims_available_bool"], 1)
             self.assertEqual(values["carrier_default_wfc_ims_enabled_bool"], 1)
+            self.assertEqual(values["carrier_wfc_supports_wifi_only_bool"], 1)
+            self.assertEqual(values["carrier_vt_available_bool"], 1)
+            self.assertEqual(values["carrier_supports_ss_over_ut_bool"], 1)
+            self.assertEqual(values["carrier_cross_sim_ims_available_bool"], 1)
             self.assertEqual(values["hide_enhanced_4g_lte_bool"], 0)
+            self.assertEqual(values["hide_ims_apn_bool"], 0)
+            self.assertEqual(values["show_ims_registration_status_bool"], 1)
             self.assertFalse(any("provision" in k or "emergency" in k for k in values))
 
     def test_versions_must_increase_from_effective_cached_version(self):
         result = ims.patch_others(self.input, carrier_list())
-        self.assertEqual(ims.one(result, 1, 0), 40_000_000_690)
+        expected_version = 40_000_000_689 + ims.policy()["revision"]
+        self.assertEqual(ims.one(result, 1, 0), expected_version)
         for name, value in records(result).items():
             if name in ims.policy()["carriers"]:
-                self.assertEqual(ims.one(value, 2, 0), 40_000_000_690)
+                self.assertEqual(ims.one(value, 2, 0), expected_version)
         self.assertEqual(ims.patch_others(result, carrier_list()), result)
 
     def test_existing_ims_apn_and_unknown_fields_are_preserved(self):
@@ -89,6 +96,7 @@ class PakistanImsTest(unittest.TestCase):
             self.assertEqual(len(apns), 1)
             self.assertEqual(ims.apn_types(apns[0]), [7])
             self.assertEqual(ims.text(apns[0], 2), "ims")
+            self.assertEqual(ims.text(apns[0], 4), "14|18|20")
             self.assertEqual(ims.one(apns[0], 23, 0), 0)
             self.assertEqual(ims.one(apns[0], 24, 0), 0)
 

@@ -47,6 +47,7 @@ public final class SuiteRouterActivity extends Activity {
             case "EmojiStylesActivity": return EmojiStylesActivity.class;
             case "NetworkLabActivity": return NetworkLabActivity.class;
             case "HeckerVpnActivity": return HeckerVpnActivity.class;
+            case "ImsSettingsActivity": return ImsSettingsActivity.class;
             case "LauncherSettingsActivity": return LauncherSettingsActivity.class;
             case "SandboxActivity": return SandboxActivity.class;
             case "HeadphonesActivity": return HeadphonesActivity.class;

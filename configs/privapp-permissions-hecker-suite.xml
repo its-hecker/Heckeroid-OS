@@ -13,5 +13,9 @@
         <permission name="android.permission.KILL_ALL_BACKGROUND_PROCESSES" />
         <!-- Required when SandboxActivity restarts an app to apply its restrictions. -->
         <permission name="android.permission.FORCE_STOP_PACKAGES" />
+        <!-- Required for Heckeroid Lab per-SIM IMS/VoLTE/VoWiFi configuration and IMS-only APNs. -->
+        <permission name="android.permission.MODIFY_PHONE_STATE" />
+        <permission name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
+        <permission name="android.permission.WRITE_APN_SETTINGS" />
     </privapp-permissions>
 </permissions>

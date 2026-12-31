@@ -143,6 +143,8 @@ public final class SuiteActivity extends Activity {
         section(R.string.lab_section_network);
         addRow(tile(R.string.netlab_title, R.string.netlab_summary, R.drawable.ic_netlab, v -> open("NetworkLabActivity")),
                 tile(R.string.vpn_title, R.string.vpn_summary, R.drawable.ic_vpn, v -> open("HeckerVpnActivity")));
+        addRow(tile(R.string.ims_settings_title, R.string.ims_settings_summary, R.drawable.ic_signal, v -> open("ImsSettingsActivity")),
+                null);
         LinearLayout footer = Ui.card(this);
         footer.addView(mono(SuiteTerminal.prompt(this, "echo \"" + getString(R.string.suite_footer) + "\""), 12));
         reveal.add(footer);
