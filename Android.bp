@@ -203,6 +203,8 @@ aconfig_value_set {
 
 prebuilt_media {
     name: "bootanimation_heckeros",
+    // LineageOS owns product/media/bootanimation.zip via TARGET_BOOTANIMATION.
+    enabled: false,
     src: "bootanimation/bootanimation.zip",
     filename: "bootanimation.zip",
     product_specific: true,
