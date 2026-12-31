@@ -8,33 +8,37 @@ import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
-import android.os.SystemProperties;
-import android.provider.Settings;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.view.Gravity;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
 
 public final class SuiteActivity extends Activity {
-    // Android's @hide Settings.Global.DISABLE_WINDOW_BLURS is not exported by
-    // every android-system.jar host SDK. Use its framework-defined key directly.
-    private static final String WINDOW_BLUR_DISABLED_SETTING = "disable_window_blurs";
+    private static final long THOUGHT_REFRESH_MS = 7000L;
     private final SuiteTerminal terminal = new SuiteTerminal();
+    private final Handler thoughtHandler = new Handler(Looper.getMainLooper());
     private final List<View> reveal = new ArrayList<>();
     private LinearLayout content;
-    private Switch systemBlurToggle;
-    private boolean refreshingSystemBlurToggle;
+    private TextView greetingView;
     private int message;
+    private final Runnable refreshThought = new Runnable() {
+        @Override public void run() {
+            if (isFinishing() || isDestroyed() || greetingView == null) return;
+            message = SuiteGreetings.next(SuiteActivity.this);
+            terminal.type(greetingView, SuiteGreetings.text(SuiteActivity.this, message), 14, null);
+            thoughtHandler.postDelayed(this, THOUGHT_REFRESH_MS);
+        }
+    };
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -66,16 +70,17 @@ public final class SuiteActivity extends Activity {
         return view;
     }
 
-    /** The greeting is a small terminal session that types itself in the first time the page opens. */
+    /** The greeting is a small terminal session that types itself in and refreshes automatically. */
     private LinearLayout terminalWindow(boolean animate) {
         LinearLayout window = SuiteTerminal.window(this, "heckeroid@" + android.os.Build.DEVICE + ":~/lab");
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 12), 0);
+        row.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
         LinearLayout copy = new LinearLayout(this);
         copy.setOrientation(LinearLayout.VERTICAL);
         TextView command = mono("", 13);
         TextView greeting = Ui.text(this, "", 20, true);
+        greetingView = greeting;
         TextView summary = Ui.text(this, getString(R.string.suite_hero_summary), 12, false);
         LinearLayout input = new LinearLayout(this);
         input.setGravity(Gravity.CENTER_VERTICAL);
@@ -92,18 +97,6 @@ public final class SuiteActivity extends Activity {
         mascot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         row.addView(mascot, new LinearLayout.LayoutParams(Ui.dp(this, 88), Ui.dp(this, 100)));
         window.addView(row);
-        Button shuffle = Ui.button(this);
-        shuffle.setText("\u21bb  " + getString(R.string.greeting_shuffle));
-        shuffle.setTypeface(Typeface.MONOSPACE);
-        shuffle.setTextSize(12);
-        shuffle.setOnClickListener(v -> {
-            message = SuiteGreetings.next(this);
-            shuffle.setEnabled(false);
-            terminal.type(greeting, SuiteGreetings.text(this, message), 14, () -> shuffle.setEnabled(true));
-        });
-        LinearLayout.LayoutParams shuffleSize = new LinearLayout.LayoutParams(-1, -2);
-        shuffleSize.setMargins(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), 0);
-        window.addView(shuffle, shuffleSize);
         CharSequence typed = SuiteTerminal.prompt(this, "./lab --greet");
         CharSequence hello = SuiteGreetings.text(this, message);
         if (animate && SuiteTerminal.animated()) {
@@ -124,7 +117,6 @@ public final class SuiteActivity extends Activity {
     }
 
     private void build() {
-        addSystemBlurToggle();
         section(R.string.lab_section_personalize);
         addRow(tile(R.string.qs_title, R.string.qs_summary, R.drawable.ic_qs, v -> open("QuickSettingsActivity")),
                 tile(R.string.lock_screen_title, R.string.lock_screen_summary, R.drawable.ic_lock, v -> open("LockScreenSettingsActivity")));
@@ -185,49 +177,6 @@ public final class SuiteActivity extends Activity {
         return card;
     }
 
-    private void addSystemBlurToggle() {
-        LinearLayout card = Ui.card(this);
-        Switch toggle = new Switch(this);
-        toggle.setText(R.string.system_blur_title);
-        toggle.setEnabled(SystemProperties.getBoolean(
-                "ro.surface_flinger.supports_background_blur", false));
-        systemBlurToggle = toggle;
-        refreshSystemBlurToggle();
-        toggle.setOnCheckedChangeListener((button, enabled) -> {
-            if (refreshingSystemBlurToggle) return;
-            try {
-                if (!Settings.Global.putInt(getContentResolver(),
-                        WINDOW_BLUR_DISABLED_SETTING, enabled ? 0 : 1)) {
-                    Toast.makeText(this, R.string.system_blur_write_failed,
-                            Toast.LENGTH_SHORT).show();
-                }
-            } catch (SecurityException error) {
-                Toast.makeText(this, R.string.system_blur_write_failed,
-                        Toast.LENGTH_SHORT).show();
-            }
-            // Read back the framework setting, including when another surface
-            // (Developer options/Accessibility) changed it or a write failed.
-            refreshSystemBlurToggle();
-        });
-        card.addView(toggle);
-        card.addView(Ui.text(this, getString(toggle.isEnabled()
-                ? R.string.system_blur_summary
-                : R.string.system_blur_unsupported), 12, false));
-        reveal.add(card);
-        content.addView(card);
-    }
-
-    private void refreshSystemBlurToggle() {
-        if (systemBlurToggle == null) return;
-        refreshingSystemBlurToggle = true;
-        try {
-            systemBlurToggle.setChecked(Settings.Global.getInt(getContentResolver(),
-                    WINDOW_BLUR_DISABLED_SETTING, 0) == 0);
-        } finally {
-            refreshingSystemBlurToggle = false;
-        }
-    }
-
     private void addRow(LinearLayout left,LinearLayout right) {
         LinearLayout row=new LinearLayout(this);row.setBaselineAligned(false);
         LinearLayout.LayoutParams a=new LinearLayout.LayoutParams(0,-2,1),b=new LinearLayout.LayoutParams(0,-2,1);
@@ -260,9 +209,17 @@ public final class SuiteActivity extends Activity {
     }
 
     @Override protected void onSaveInstanceState(Bundle state){state.putInt("message",message);super.onSaveInstanceState(state);}
-    @Override protected void onResume(){super.onResume();refreshSystemBlurToggle();}
+    @Override protected void onResume(){
+        super.onResume();
+        thoughtHandler.removeCallbacks(refreshThought);
+        thoughtHandler.postDelayed(refreshThought, THOUGHT_REFRESH_MS);
+    }
+    @Override protected void onPause(){
+        thoughtHandler.removeCallbacks(refreshThought);
+        super.onPause();
+    }
     @Override protected void onStart(){super.onStart();terminal.resume();}
     @Override protected void onStop(){terminal.pause();super.onStop();}
-    @Override protected void onDestroy(){terminal.cancel();super.onDestroy();}
+    @Override protected void onDestroy(){thoughtHandler.removeCallbacks(refreshThought);terminal.cancel();super.onDestroy();}
     @Override public boolean onOptionsItemSelected(MenuItem item){if(item.getItemId()==android.R.id.home){finish();return true;}return super.onOptionsItemSelected(item);}
 }

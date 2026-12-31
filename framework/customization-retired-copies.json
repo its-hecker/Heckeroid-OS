@@ -34,5 +34,20 @@
     "1edde411f5a743f23e1b59c084f62f5848fc3ab2",
     "d227b01c6f2184cda032d30c91d5673a2515f02d",
     "e1a7c9cf9161b2ee9dfd541264c20aaf197179d0"
+  ],
+  "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerGlassQuickSettings.kt": [
+    "e79f0aa9dca5825ac0f1ee33393ef35504f2ebf9"
+  ],
+  "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerReferenceQuickSettings.kt": [
+    "6d815596cdde214a85c72aaa94ba2f4721daac1a"
+  ],
+  "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerQuickSettings.kt": [
+    "6abd8675608e9b5ca2ef7c605cf1448a9f452b66"
+  ],
+  "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerQsScene.kt": [
+    "9148c2d36d1b740cff533af3c8390c8b9754382b"
+  ],
+  "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerSliderValues.java": [
+    "d325b47b3a09d01476234d8d16f5edac9e03818a"
   ]
 }

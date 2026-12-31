@@ -177,7 +177,8 @@
   ],
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerFaceUnlockIsland.java": [
     "5f34458d8aae09ff1257d91f5beadc33bb12fe55",
-    "74e37a4e7683b5d244d4258bf7369a049a3106a0"
+    "74e37a4e7683b5d244d4258bf7369a049a3106a0",
+    "83d20ccb576996450c4251897f39c09aa99daead"
   ],
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerReferenceQuickSettings.kt": [
     "6982be2b0dd15c000a30fee4d44faabba5e210d3",
@@ -322,7 +323,8 @@
     "65993de1a12d74ddfb2f07736c4147720f31043a",
     "f50e08789d76174e450fb20bbfc676a715a56284",
     "746edf66518784514b26d5d27a64e309ba6c2f64",
-    "327e6c7fbe483294702c73e9025688e73e67705c"
+    "327e6c7fbe483294702c73e9025688e73e67705c",
+    "d833f84c51a64b8601f682d1291510816105056a"
   ],
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerMotionIsland.java": [
     "b9e18585e75500f62a906a0a163c0c52df90c52d",

@@ -2,7 +2,6 @@
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/LyricsController.java": "framework/lyrics/LyricsController.java",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerLockscreenLyrics.kt": "framework/lyrics/HeckerLockscreenLyrics.kt",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/LyricsPolicy.java": "framework/lyrics/LyricsPolicy.java",
-  "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerQuickSettings.kt": "framework/qs/HeckerQuickSettings.kt",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerBattery.kt": "framework/themes/HeckerBattery.kt",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerBatteryDrawable.java": "framework/themes/HeckerBatteryDrawable.java",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerThemeAssets.kt": "framework/themes/HeckerThemeAssets.kt",
@@ -54,7 +53,6 @@
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerFaceUnlockStartable.kt": "framework/faceisland/HeckerFaceUnlockStartable.kt",
   "frameworks/base/packages/SystemUI/res/values/hecker_face_island.xml": "framework/faceisland/strings.xml",
   "frameworks/base/packages/SystemUI/res/values-zh-rCN/hecker_face_island.xml": "framework/faceisland/strings-zh.xml",
-  "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerReferenceQuickSettings.kt": "framework/qs/HeckerReferenceQuickSettings.kt",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerQsActions.kt": "framework/qs/HeckerQsActions.kt",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerQsMedia.java": "framework/qs/HeckerQsMedia.java",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerQsTileOrder.java": "framework/qs/HeckerQsTileOrder.java",
@@ -84,7 +82,6 @@
   "frameworks/base/packages/SystemUI/res/drawable/hecker_qs_sun.xml": "framework/qs/icons/hecker_qs_sun.xml",
   "frameworks/base/packages/SystemUI/res/drawable/hecker_qs_wifi.xml": "framework/qs/icons/hecker_qs_wifi.xml",
   "packages/apps/Settings/res/drawable/hecker_caracal_mark.xml": "settings/res/drawable/hecker_caracal_mark.xml",
-  "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerQsScene.kt": "framework/qs/HeckerQsScene.kt",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerConnectivityIcons.kt": "framework/themes/HeckerConnectivityIcons.kt",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/ThemeIconNames.java": "framework/themes/ThemeIconNames.java",
   "frameworks/base/core/java/android/os/IHeckerGameService.aidl": "framework/gaming/IHeckerGameService.aidl",
@@ -95,7 +92,6 @@
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerOsloOverlayHost.java": "framework/glow/HeckerOsloOverlayHost.java",
   "frameworks/base/packages/SystemUI/src/org/hecker/earbuds/HeckerEarbudsView.java": "framework/earbuds/HeckerEarbudsView.java",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerMediaCard.kt": "framework/qs/HeckerMediaCard.kt",
-  "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerGlassQuickSettings.kt": "framework/qs/HeckerGlassQuickSettings.kt",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerKeyguardBrand.java": "framework/qs/HeckerKeyguardBrand.java",
   "frameworks/base/packages/SystemUI/res/drawable/hecker_qs_previous.xml": "framework/qs/icons/hecker_qs_previous.xml",
   "frameworks/base/packages/SystemUI/res/drawable/hecker_qs_next.xml": "framework/qs/icons/hecker_qs_next.xml",
@@ -140,7 +136,6 @@
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerLockscreenClockRenderer.java": "framework/lockscreen/HeckerLockscreenClockRenderer.java",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/WordClockText.java": "framework/lockscreen/WordClockText.java",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/DepthWallpaperGeometry.java": "framework/lockscreen/DepthWallpaperGeometry.java",
-  "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerSliderValues.java": "framework/qs/HeckerSliderValues.java",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerLivingFlow.kt": "framework/qs/HeckerLivingFlow.kt",
   "frameworks/base/packages/SystemUI/src/org/hecker/motion/FlowClockRenderer.java": "aosp-launcher/src/org/hecker/motion/FlowClockRenderer.java",
   "frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/transition/HeckerFlowWindowAnimation.java": "framework/motion/HeckerFlowWindowAnimation.java",
@@ -200,5 +195,6 @@
   "frameworks/base/services/core/java/com/android/server/hecker/HeckerGameMonitor.java": "framework/gaming/HeckerGameMonitor.java",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/LockscreenClockLayout.java": "framework/lockscreen/LockscreenClockLayout.java",
   "frameworks/base/packages/SystemUI/res/drawable/hecker_media_more.xml": "framework/qs/icons/hecker_media_more.xml",
-  "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerMediaAppLaunch.java": "framework/qs/HeckerMediaAppLaunch.java"
+  "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerMediaAppLaunch.java": "framework/qs/HeckerMediaAppLaunch.java",
+  "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerTerminalTheme.kt": "framework/qs/HeckerTerminalTheme.kt"
 }

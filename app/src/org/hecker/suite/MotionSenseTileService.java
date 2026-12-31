@@ -15,8 +15,9 @@ public final class MotionSenseTileService extends TileService {
     };
     private boolean listening;
     private boolean available() {
+        boolean override = SystemProperties.getBoolean("pixel.oslo.allowed_override", false);
         return SystemProperties.getBoolean("ro.vendor.aware_available", false)
-                && Settings.Secure.getInt(getContentResolver(), "aware_allowed", 1) == 1;
+                && (override || Settings.Global.getInt(getContentResolver(), "aware_allowed", 0) == 1);
     }
     private void refresh() {
         Tile tile = getQsTile();
@@ -29,9 +30,8 @@ public final class MotionSenseTileService extends TileService {
     }
     @Override public void onStartListening() {
         if (!listening) {
-            for (String key : new String[]{"aware_enabled", "aware_allowed"}) {
-                getContentResolver().registerContentObserver(Settings.Secure.getUriFor(key), false, changes);
-            }
+            getContentResolver().registerContentObserver(Settings.Secure.getUriFor("aware_enabled"), false, changes);
+            getContentResolver().registerContentObserver(Settings.Global.getUriFor("aware_allowed"), false, changes);
             listening = true;
         }
         refresh();

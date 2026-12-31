@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="qs_title">Quick Settings</string>
-    <string name="qs_summary">Connectivity cards, circular tiles and separate brightness and volume controls</string>
-    <string name="qs_description">Use the native tile editor to select and reorder your tiles. Colors follow your wallpaper and system theme.</string>
-    <string name="qs_classic">One UI style — connectivity cards and circular tiles</string>
-    <string name="qs_dashboard">Hecker dashboard — vertical sliders and Suite shortcuts</string>
+    <string name="qs_summary">LineageOS Quick Settings and media player restyled in terminal theme</string>
+    <string name="qs_description">Use the native LineageOS tile editor to select and reorder your tiles. Styled to match Heckeroid Lab.</string>
+    <string name="qs_classic">LineageOS Quick Settings — terminal theme</string>
+    <string name="qs_dashboard">Terminal Quick Settings — native LineageOS layout &amp; media player</string>
     <string name="qs_make_it_yours">Make it yours</string>
     <string name="qs_on">On</string>
     <string name="qs_off">Off</string>

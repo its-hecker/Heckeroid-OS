@@ -133,7 +133,7 @@ public final class HeckerFaceUnlockIsland {
         if (view == null && windows != null) {
             IslandView next = new IslandView(context);
             WindowManager.LayoutParams params = new WindowManager.LayoutParams(
-                    dp(160), dp(36), WindowManager.LayoutParams.TYPE_KEYGUARD_DIALOG,
+                    dp(196), dp(36), WindowManager.LayoutParams.TYPE_KEYGUARD_DIALOG,
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                             | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
                             | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
@@ -147,8 +147,8 @@ public final class HeckerFaceUnlockIsland {
             if (cutout != null) {
                 int center = windows.getCurrentWindowMetrics().getBounds().width() / 2;
                 for (Rect bounds : cutout.getBoundingRects()) {
-                    if (bounds.top == 0 && bounds.left < center + dp(80)
-                            && bounds.right > center - dp(80)) {
+                    if (bounds.top == 0 && bounds.left < center + dp(98)
+                            && bounds.right > center - dp(98)) {
                         params.y = Math.max(params.y, cutout.getSafeInsetTop() + dp(4));
                     }
                 }
@@ -175,6 +175,11 @@ public final class HeckerFaceUnlockIsland {
     private int dp(int value) { return Math.round(value * context.getResources().getDisplayMetrics().density); }
 
     private static final class IslandView extends View {
+        private static final int TERM_CARD = 0xF50B1316;
+        private static final int TERM_BORDER = 0xFF1C3436;
+        private static final int TERM_ACCENT = 0xFF3DF5B4;
+        private static final int TERM_PROMPT = 0xFFFFB547;
+        private static final int TERM_FG = 0xFFE6FFF6;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF rect = new RectF();
         private final Path path = new Path();
@@ -190,8 +195,8 @@ public final class HeckerFaceUnlockIsland {
             super(context);
             scanningLabel = context.getString(R.string.hecker_face_island_label);
             unlockedLabel = context.getString(R.string.hecker_face_island_unlocked);
-            text.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
-            text.setTextSize(11.5f);
+            text.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD));
+            text.setTextSize(11f);
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
             setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
         }
@@ -228,50 +233,84 @@ public final class HeckerFaceUnlockIsland {
             canvas.scale(unit, unit);
             float cx = getWidth() / unit / 2f;
             boolean success = state == FaceIslandState.SUCCESS;
-            float width = success ? 124 + 16 * progress : 124;
-            text.setTextSize(11.5f * getResources().getConfiguration().fontScale);
-            CharSequence fitted = android.text.TextUtils.ellipsize(success ? unlockedLabel : scanningLabel, text,
-                    width - 53, android.text.TextUtils.TruncateAt.END);
-            // Center the measured icon, gap and label as a single group.
-            float contentWidth = 16 + 9 + text.measureText(fitted.toString());
-            float x = cx - contentWidth / 2 + 8;
-            paint.setStyle(Paint.Style.FILL); paint.setColor(0xF5080D13);
-            rect.set(cx - width / 2, 2, cx + width / 2, 34);
-            canvas.drawRoundRect(rect, 16, 16, paint);
-            paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(.7f);
-            paint.setColor(success ? 0x665DDC91 : 0x554F94C7);
-            canvas.drawRoundRect(rect, 16, 16, paint);
-            paint.setColor(success ? 0xFF91E6AA : Color.WHITE);
-            paint.setStrokeWidth(1.8f); paint.setStrokeCap(Paint.Cap.ROUND);
-            paint.setStrokeJoin(Paint.Join.ROUND); paint.setStyle(Paint.Style.STROKE);
+            String prefix = success ? "\u2713 " : "> ";
+            text.setTextSize(11f * getResources().getConfiguration().fontScale);
+            float maxTextWidth = (success ? 168 : 156) - 52;
+            CharSequence fitted = android.text.TextUtils.ellipsize(
+                    success ? unlockedLabel : scanningLabel, text,
+                    Math.max(24, maxTextWidth), android.text.TextUtils.TruncateAt.END);
+            float prefixWidth = text.measureText(prefix);
+            float labelWidth = text.measureText(fitted.toString());
+            float contentWidth = 10 + 16 + 8 + prefixWidth + labelWidth;
+            float width = Math.max(success ? 148 : 138, Math.min(192, contentWidth + 28));
+            float startX = cx - contentWidth / 2f;
+            float dotX = startX + 3f;
+            float x = startX + 10f + 8f;
+
+            // Terminal window badge with 12dp corners and crisp 1dp border.
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(TERM_CARD);
+            rect.set(cx - width / 2f, 2, cx + width / 2f, 34);
+            canvas.drawRoundRect(rect, 12, 12, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(1f);
+            paint.setColor(success ? TERM_ACCENT : TERM_BORDER);
+            canvas.drawRoundRect(rect, 12, 12, paint);
+
+            // Terminal status dot: pulsing amber while scanning, solid mint on success.
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(success ? TERM_ACCENT : TERM_PROMPT);
+            if (!success) {
+                paint.setAlpha(Math.round(115 + 140 * (float) Math.sin(Math.PI * phase)));
+            }
+            canvas.drawCircle(dotX, 18, 2.75f, paint);
+            paint.setAlpha(255);
+
+            // Scanner brackets / lock-to-check icon in phosphor mint.
+            paint.setColor(TERM_ACCENT);
+            paint.setStrokeWidth(1.6f);
+            paint.setStrokeCap(Paint.Cap.SQUARE);
+            paint.setStrokeJoin(Paint.Join.MITER);
+            paint.setStyle(Paint.Style.STROKE);
             if (success) {
-                // Lock shackle swings open, then resolves into a completion check.
                 paint.setAlpha(Math.round(255 * (1 - progress)));
                 rect.set(x - 4.5f, 8 - progress * 2, x + 4.5f, 19 - progress * 2);
                 canvas.drawArc(rect, 180 + progress * 45, 180 - progress * 65, false, paint);
-                rect.set(x - 6.5f, 16, x + 6.5f, 26);
-                canvas.drawRoundRect(rect, 3, 3, paint);
+                rect.set(x - 6f, 16, x + 6f, 25);
+                canvas.drawRoundRect(rect, 2, 2, paint);
                 paint.setAlpha(Math.round(255 * progress));
-                path.reset(); path.moveTo(x - 6, 18); path.lineTo(x - 1, 23); path.lineTo(x + 8, 13);
-                canvas.drawPath(path, paint);
-            } else {
-                // Open corners frame the face; a quiet sweep shows active recognition.
                 path.reset();
-                path.moveTo(x - 8, 14); path.lineTo(x - 8, 10); path.lineTo(x - 4, 10);
-                path.moveTo(x + 4, 10); path.lineTo(x + 8, 10); path.lineTo(x + 8, 14);
-                path.moveTo(x - 8, 22); path.lineTo(x - 8, 26); path.lineTo(x - 4, 26);
-                path.moveTo(x + 4, 26); path.lineTo(x + 8, 26); path.lineTo(x + 8, 22);
+                path.moveTo(x - 5.5f, 18.5f);
+                path.lineTo(x - 1f, 23f);
+                path.lineTo(x + 6.5f, 13.5f);
                 canvas.drawPath(path, paint);
-                canvas.drawPoint(x - 3, 16, paint); canvas.drawPoint(x + 3, 16, paint);
-                path.reset(); path.moveTo(x - 3, 21); path.quadTo(x, 23, x + 3, 21);
+                paint.setAlpha(255);
+            } else {
+                path.reset();
+                path.moveTo(x - 7, 14); path.lineTo(x - 7, 10.5f); path.lineTo(x - 3.5f, 10.5f);
+                path.moveTo(x + 3.5f, 10.5f); path.lineTo(x + 7, 10.5f); path.lineTo(x + 7, 14);
+                path.moveTo(x - 7, 22); path.lineTo(x - 7, 25.5f); path.lineTo(x - 3.5f, 25.5f);
+                path.moveTo(x + 3.5f, 25.5f); path.lineTo(x + 7, 25.5f); path.lineTo(x + 7, 22);
                 canvas.drawPath(path, paint);
-                paint.setColor(0xFFAAC9FF);
-                paint.setAlpha((int) Math.round(70 + 150 * Math.sin(Math.PI * phase)));
-                canvas.drawLine(x - 5, 11 + phase * 14, x + 5, 11 + phase * 14, paint);
+                canvas.drawPoint(x - 2.5f, 16, paint);
+                canvas.drawPoint(x + 2.5f, 16, paint);
+                path.reset();
+                path.moveTo(x - 2.5f, 20.5f);
+                path.quadTo(x, 22.5f, x + 2.5f, 20.5f);
+                canvas.drawPath(path, paint);
+                paint.setColor(TERM_ACCENT);
+                paint.setAlpha((int) Math.round(90 + 165 * Math.sin(Math.PI * phase)));
+                canvas.drawLine(x - 5, 11.5f + phase * 13, x + 5, 11.5f + phase * 13, paint);
+                paint.setAlpha(255);
             }
-            text.setColor(success ? 0xFFB8EFCC : 0xFFE7EFF7);
+
             Paint.FontMetrics metrics = text.getFontMetrics();
-            canvas.drawText(fitted.toString(), x + 17, 18 - (metrics.ascent + metrics.descent) / 2, text);
+            float baseline = 18 - (metrics.ascent + metrics.descent) / 2f;
+            float textX = x + 16f;
+            text.setColor(success ? TERM_ACCENT : TERM_PROMPT);
+            canvas.drawText(prefix, textX, baseline, text);
+            text.setColor(success ? TERM_ACCENT : TERM_FG);
+            canvas.drawText(fitted.toString(), textX + prefixWidth, baseline, text);
             canvas.restore();
         }
     }
