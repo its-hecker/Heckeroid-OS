@@ -95,28 +95,131 @@ final class GamingBoosterUi {
         private String number(int n){return n<0?"—":Integer.toString(n);}
     }
     interface Change{void value(int value);}
-    /** Same 44dp track, 28% white background and 88% #F2F8F8 fill as HeckerGlassTrack. */
+    /** Reworked minimal capsule slider with hairline stroke, tactile fill edge, and live percentage readout. */
     static final class GlassSlider extends FrameLayout {
-        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private final int min,max;private int value;private final Change change;private final String label;private boolean dragging;
-        GlassSlider(Context c,String icon,String label,int min,int max,int value,Change change){super(c);this.min=min;this.max=Math.max(min+1,max);this.value=value;this.change=change;this.label=label;
-            setWillNotDraw(false);setFocusable(true);setContentDescription(label);
-            GamingUi.Icon glyph=new GamingUi.Icon(c,icon,INK);FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(dp(c,23),dp(c,23),Gravity.START|Gravity.CENTER_VERTICAL);p.leftMargin=dp(c,15);addView(glyph,p);
+        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint borderPaint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF track=new RectF();
+        private final int min,max;
+        private int value;
+        private int fillColor=0xebf2f8f8;
+        private final Change change;
+        private final String label;
+        private final GamingUi.Icon glyph;
+        private final TextView percent;
+        private boolean dragging;
+
+        GlassSlider(Context c,String icon,String label,int min,int max,int value,Change change){
+            super(c);
+            this.min=min;
+            this.max=Math.max(min+1,max);
+            this.value=Math.max(this.min,Math.min(this.max,value));
+            this.change=change;
+            this.label=label;
+            setWillNotDraw(false);
+            setFocusable(true);
+            setContentDescription(label);
+            borderPaint.setStyle(Paint.Style.STROKE);
+            borderPaint.setStrokeWidth(Math.max(1f, dp(c, 1)));
+            borderPaint.setColor(0x38ffffff);
+
+            glyph=new GamingUi.Icon(c,icon,INK);
+            FrameLayout.LayoutParams gp=new FrameLayout.LayoutParams(dp(c,18),dp(c,18),Gravity.START|Gravity.CENTER_VERTICAL);
+            gp.leftMargin=dp(c,13);
+            addView(glyph,gp);
+
+            percent=GamingUi.text(c,percentText(),10,0xd0ffffff,true);
+            percent.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
+            FrameLayout.LayoutParams pp=new FrameLayout.LayoutParams(-2,-2,Gravity.END|Gravity.CENTER_VERTICAL);
+            pp.rightMargin=dp(c,12);
+            addView(percent,pp);
+            syncContrast();
+        }
+        void accentColor(int color){ fillColor=color; invalidate(); syncContrast(); }
+        private String percentText(){
+            return Math.round(((value-min)/(float)(max-min))*100f)+"%";
+        }
+        private void syncContrast(){
+            float fraction=(value-min)/(float)(max-min);
+            boolean iconOnFill=fraction>0.18f;
+            boolean textOnFill=fraction>0.82f;
+            int newIcon=iconOnFill?0xff121826:0xf2ffffff;
+            if(glyph.color!=newIcon){glyph.color=newIcon;glyph.invalidate();}
+            percent.setText(percentText());
+            percent.setTextColor(textOnFill?0xff121826:0xd8ffffff);
         }
         @Override protected void onDraw(Canvas c){
-            float h=getHeight(),w=getWidth(),fraction=(value-min)/(float)(max-min);paint.setColor(0x47ffffff);c.drawRoundRect(0,0,w,h,h/2,h/2,paint);
-            paint.setColor(0xe0f2f8f8);c.drawRoundRect(0,0,Math.min(w,Math.max(h,w*fraction)),h,h/2,h/2,paint);
+            float h=getHeight(),w=getWidth();
+            if(h<=0||w<=0)return;
+            float r=Math.min(h/2f, dp(getContext(), 16));
+            float fraction=(value-min)/(float)(max-min);
+            float fillW=Math.min(w,Math.max(0f,w*fraction));
+
+            track.set(0,0,w,h);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(0x28ffffff);
+            c.drawRoundRect(track,r,r,paint);
+
+            if(fillW>0f){
+                int save=c.save();
+                Path clip=new Path();
+                clip.addRoundRect(track,r,r,Path.Direction.CW);
+                c.clipPath(clip);
+                paint.setColor(dragging?0xffffffff:fillColor);
+                c.drawRoundRect(0,0,fillW,h,r,r,paint);
+                if(fillW>dp(getContext(),12)){
+                    paint.setColor(0x88121826);
+                    float thumbX=fillW-dp(getContext(),6);
+                    c.drawRoundRect(thumbX-dp(getContext(),1.5f),h*0.28f,thumbX+dp(getContext(),1.5f),h*0.72f,dp(getContext(),1.5f),dp(getContext(),1.5f),paint);
+                }
+                c.restoreToCount(save);
+            }
+            float inset=borderPaint.getStrokeWidth()*0.5f;
+            track.set(inset,inset,w-inset,h-inset);
+            c.drawRoundRect(track,r,r,borderPaint);
         }
-        void external(int n){if(!dragging){value=Math.max(min,Math.min(max,n));invalidate();}}
-        private void set(int n){n=Math.max(min,Math.min(max,n));if(n==value)return;value=n;change.value(n);invalidate();sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_SELECTED);}
+        void external(int n){
+            int clamped=Math.max(min,Math.min(max,n));
+            if(!dragging&&clamped!=value){value=clamped;syncContrast();invalidate();}
+        }
+        private void set(int n){
+            n=Math.max(min,Math.min(max,n));
+            if(n==value)return;
+            value=n;
+            syncContrast();
+            change.value(n);
+            invalidate();
+            sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_SELECTED);
+        }
         @Override public boolean onTouchEvent(MotionEvent e){
-            int action=e.getActionMasked();if(action==MotionEvent.ACTION_DOWN){dragging=true;getParent().requestDisallowInterceptTouchEvent(true);}
-            if(action==MotionEvent.ACTION_DOWN||action==MotionEvent.ACTION_MOVE||action==MotionEvent.ACTION_UP){set(min+Math.round((max-min)*Math.max(0,Math.min(1,e.getX()/Math.max(1,getWidth())))));if(action==MotionEvent.ACTION_UP){dragging=false;getParent().requestDisallowInterceptTouchEvent(false);performClick();}return true;}
-            if(action==MotionEvent.ACTION_CANCEL){dragging=false;getParent().requestDisallowInterceptTouchEvent(false);return true;}return false;
+            int action=e.getActionMasked();
+            if(action==MotionEvent.ACTION_DOWN){
+                dragging=true;
+                if(getParent()!=null)getParent().requestDisallowInterceptTouchEvent(true);
+                invalidate();
+            }
+            if(action==MotionEvent.ACTION_DOWN||action==MotionEvent.ACTION_MOVE||action==MotionEvent.ACTION_UP){
+                set(min+Math.round((max-min)*Math.max(0,Math.min(1,e.getX()/Math.max(1,getWidth())))));
+                if(action==MotionEvent.ACTION_UP){
+                    dragging=false;
+                    if(getParent()!=null)getParent().requestDisallowInterceptTouchEvent(false);
+                    invalidate();
+                    performClick();
+                }
+                return true;
+            }
+            if(action==MotionEvent.ACTION_CANCEL){
+                dragging=false;
+                if(getParent()!=null)getParent().requestDisallowInterceptTouchEvent(false);
+                invalidate();
+                return true;
+            }
+            return false;
         }
         @Override public boolean performClick(){super.performClick();return true;}
         @Override public boolean onKeyDown(int code,KeyEvent event){if(code==KeyEvent.KEYCODE_DPAD_LEFT||code==KeyEvent.KEYCODE_DPAD_RIGHT){set(value+(code==KeyEvent.KEYCODE_DPAD_RIGHT?1:-1)*Math.max(1,(max-min)/20));return true;}return super.onKeyDown(code,event);}
         @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info){super.onInitializeAccessibilityNodeInfo(info);info.setClassName(SeekBar.class.getName());info.setContentDescription(label);info.setRangeInfo(AccessibilityNodeInfo.RangeInfo.obtain(AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_INT,min,max,value));info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS);info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD);info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD);}
-        @Override public boolean performAccessibilityAction(int action,Bundle args){if(action==AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.getId()&&args!=null){set(Math.round(args.getFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE)));return true;}if(action==AccessibilityNodeInfo.ACTION_SCROLL_FORWARD||action==AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD){set(value+(action==AccessibilityNodeInfo.ACTION_SCROLL_FORWARD?1:-1)*Math.max(1,(max-min)/20));return true;}return super.performAccessibilityAction(action,args);}
+        @Override public boolean performAccessibilityAction(int action,Bundle args){if(action==AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.getId()&&args!=null){set(Math.round(args.getFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE)));return true;}if(action==AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD.getId()||action==AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD.getId()){set(value+(action==AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD.getId()?1:-1)*Math.max(1,(max-min)/20));return true;}return super.performAccessibilityAction(action,args);}
     }
     private GamingBoosterUi(){}
 }

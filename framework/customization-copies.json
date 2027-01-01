@@ -196,5 +196,13 @@
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/LockscreenClockLayout.java": "framework/lockscreen/LockscreenClockLayout.java",
   "frameworks/base/packages/SystemUI/res/drawable/hecker_media_more.xml": "framework/qs/icons/hecker_media_more.xml",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerMediaAppLaunch.java": "framework/qs/HeckerMediaAppLaunch.java",
-  "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerTerminalTheme.kt": "framework/qs/HeckerTerminalTheme.kt"
+  "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerTerminalTheme.kt": "framework/qs/HeckerTerminalTheme.kt",
+  "frameworks/base/packages/SettingsLib/res/drawable/ic_lte_mobiledata.xml": "framework/ims/ic_lte_mobiledata.xml",
+  "frameworks/base/packages/SettingsLib/res/drawable/ic_lte_mobiledata_updated.xml": "framework/ims/ic_lte_mobiledata.xml",
+  "frameworks/base/packages/SettingsLib/res/drawable/ic_lte_plus_mobiledata.xml": "framework/ims/ic_lte_plus_mobiledata.xml",
+  "frameworks/base/packages/SettingsLib/res/drawable/ic_lte_plus_mobiledata_updated.xml": "framework/ims/ic_lte_plus_mobiledata.xml",
+  "frameworks/base/packages/SettingsLib/res/drawable/ic_4g_lte_mobiledata.xml": "framework/ims/ic_4g_lte_mobiledata.xml",
+  "frameworks/base/packages/SettingsLib/res/drawable/ic_4g_lte_mobiledata_updated.xml": "framework/ims/ic_4g_lte_mobiledata.xml",
+  "frameworks/base/packages/SettingsLib/res/drawable/ic_4g_lte_plus_mobiledata.xml": "framework/ims/ic_4g_lte_plus_mobiledata.xml",
+  "frameworks/base/packages/SettingsLib/res/drawable/ic_4g_lte_plus_mobiledata_updated.xml": "framework/ims/ic_4g_lte_plus_mobiledata.xml"
 }

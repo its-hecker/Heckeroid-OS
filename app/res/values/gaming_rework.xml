@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="gaming_music_idle">No media playing</string>
+    <string name="gaming_music_grant">Allow media access</string>
+    <string name="gaming_music_prev">Previous track</string>
+    <string name="gaming_music_play">Play</string>
+    <string name="gaming_music_pause">Pause</string>
+    <string name="gaming_music_next">Next track</string>
+    <string name="gaming_music_seek">Seek playback position</string>
+    <string name="gaming_fps_stats">AVG %1$s  ·  MIN %2$s  ·  MAX %3$s</string>
+    <string name="gaming_qs_section">Quick Settings</string>
+    <string name="gaming_qs_customize">Custom tiles</string>
+    <string name="gaming_qs_customize_summary">Choose which Quick Settings tiles appear in Game Space</string>
+    <string name="gaming_qs_wifi">Wi-Fi</string>
+    <string name="gaming_qs_data">Mobile data</string>
+    <string name="gaming_qs_bluetooth">Bluetooth</string>
+    <string name="gaming_qs_rotate">Auto-rotate</string>
+    <string name="gaming_qs_torch">Flashlight</string>
+    <string name="gaming_qs_auto_brightness">Auto bright</string>
+    <string name="gaming_qs_dark_theme">Dark theme</string>
+    <string name="gaming_qs_focus">DND focus</string>
+    <string name="gaming_qs_screenshot">Screenshot</string>
+    <string name="gaming_qs_record">Record</string>
+    <string name="gaming_qs_danmaku">Danmaku</string>
+    <string name="gaming_qs_touch_lock">Touch lock</string>
+    <string name="gaming_qs_block_nav">Block nav</string>
+    <string name="gaming_qs_block_edge">Block edge</string>
+    <string name="gaming_qs_block_assist">Block assist</string>
+    <string name="gaming_qs_block_bright">Lock bright</string>
+    <string name="gaming_qs_fps_pill">FPS HUD</string>
+    <string name="gaming_qs_autohide">Auto-hide</string>
+    <string name="gaming_side_rail">Quick apps</string>
+    <string name="gaming_handle_hint">Swipe inward to open, hold to drag</string>
+</resources>

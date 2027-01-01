@@ -54,6 +54,7 @@ public final class SuiteRouterActivity extends Activity {
             case "CaptureSettingsActivity": return CaptureSettingsActivity.class;
             case "AppLockActivity": return AppLockActivity.class;
             case "GamingActivity": return GamingActivity.class;
+            case "SidebarSettingsActivity": return SidebarSettingsActivity.class;
             case "InfraredCameraActivity": return InfraredCameraActivity.class;
             default: return null;
         }

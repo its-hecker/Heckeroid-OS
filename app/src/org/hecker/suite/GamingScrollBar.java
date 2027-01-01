@@ -18,6 +18,10 @@ final class GamingScrollBar extends View {
     private float grab;
     private boolean dragging;
 
+    private View observedChild;
+    private final View.OnLayoutChangeListener childLayout =
+            (v, l, t, r, b, oldL, oldT, oldR, oldB) -> post(this::sync);
+
     GamingScrollBar(Context c, ScrollView target) {
         super(c);
         this.target = target;
@@ -25,7 +29,22 @@ final class GamingScrollBar extends View {
         thumbPaint.setColor(0xccf2f8f8);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         target.setOnScrollChangeListener((v, x, y, oldX, oldY) -> invalidate());
-        target.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> post(this::sync));
+        target.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+            attachChildListener();
+            post(this::sync);
+        });
+        target.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+            attachChildListener();
+            sync();
+        });
+    }
+
+    private void attachChildListener() {
+        View child = target.getChildAt(0);
+        if (child == observedChild) return;
+        if (observedChild != null) observedChild.removeOnLayoutChangeListener(childLayout);
+        observedChild = child;
+        if (observedChild != null) observedChild.addOnLayoutChangeListener(childLayout);
     }
 
     private float dp(float value) { return value * getResources().getDisplayMetrics().density; }
@@ -33,19 +52,24 @@ final class GamingScrollBar extends View {
     /** Pixels the page can scroll; zero when everything already fits. */
     private int range() {
         View child = target.getChildAt(0);
-        if (child == null) return 0;
+        if (child == null || child.getHeight() <= 0) return 0;
         int viewport = target.getHeight() - target.getPaddingTop() - target.getPaddingBottom();
+        if (viewport <= 0) return 0;
         return Math.max(0, child.getHeight() - viewport);
     }
 
     private float thumbHeight(float trackHeight, int range) {
-        float content = target.getChildAt(0).getHeight();
-        float viewport = content - range;
+        View child = target.getChildAt(0);
+        if (child == null || child.getHeight() <= 0) return trackHeight;
+        float content = child.getHeight();
+        float viewport = Math.max(1f, content - range);
         return Math.min(trackHeight, Math.max(dp(36), trackHeight * viewport / content));
     }
 
-    private void sync() {
-        int wanted = range() > 0 ? VISIBLE : GONE;
+    void sync() {
+        int r = range();
+        if (target.getScrollY() > r) target.scrollTo(0, r);
+        int wanted = r > 0 ? VISIBLE : GONE;
         if (getVisibility() != wanted) setVisibility(wanted);
         invalidate();
     }
@@ -56,7 +80,9 @@ final class GamingScrollBar extends View {
         float h = getHeight(), line = dp(dragging ? 6 : 4), x = (getWidth() - line) / 2f;
         rect.set(x, 0, x + line, h);
         canvas.drawRoundRect(rect, line / 2, line / 2, trackPaint);
-        float thumb = thumbHeight(h, range), top = (h - thumb) * target.getScrollY() / range;
+        float thumb = thumbHeight(h, range);
+        float scrollFraction = Math.max(0f, Math.min(1f, target.getScrollY() / (float) range));
+        float top = (h - thumb) * scrollFraction;
         rect.set(x, top, x + line, top + thumb);
         canvas.drawRoundRect(rect, line / 2, line / 2, thumbPaint);
     }

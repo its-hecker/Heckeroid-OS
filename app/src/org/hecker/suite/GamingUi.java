@@ -121,6 +121,16 @@ final class GamingUi {
                 case "lock": canvas.drawRoundRect(5,10,19,21,2,2,p);canvas.drawArc(8,2,16,14,180,180,false,p);canvas.drawLine(12,14,12,17,p);break;
                 case "clean": canvas.drawLine(10,13,19,3,p);canvas.drawLine(5,12,14,19,p);canvas.drawLine(5,12,2,19,p);canvas.drawLine(2,19,9,23,p);canvas.drawLine(9,23,14,19,p);canvas.drawLine(7,15,4,20,p);break;
                 case "play": Path play=new Path();play.moveTo(7,4);play.lineTo(20,12);play.lineTo(7,20);play.close();p.setStyle(Paint.Style.FILL);canvas.drawPath(play,p);break;
+                case "pause": p.setStyle(Paint.Style.FILL);canvas.drawRoundRect(6,4,10,20,1,1,p);canvas.drawRoundRect(14,4,18,20,1,1,p);break;
+                case "prev":
+                    p.setStyle(Paint.Style.FILL);canvas.drawRect(5,5,7.5f,19,p);
+                    Path pv=new Path();pv.moveTo(19,5);pv.lineTo(9,12);pv.lineTo(19,19);pv.close();canvas.drawPath(pv,p);break;
+                case "next":
+                    p.setStyle(Paint.Style.FILL);canvas.drawRect(16.5f,5,19,19,p);
+                    Path nx=new Path();nx.moveTo(5,5);nx.lineTo(15,12);nx.lineTo(5,19);nx.close();canvas.drawPath(nx,p);break;
+                case "music":
+                    canvas.drawCircle(7.5f,17.5f,2.5f,p);canvas.drawCircle(16.5f,15.5f,2.5f,p);
+                    canvas.drawLine(10,17.5f,10,6,p);canvas.drawLine(19,15.5f,19,4,p);canvas.drawLine(10,6,19,4,p);break;
                 case "back": canvas.drawLine(15,4,7,12,p);canvas.drawLine(7,12,15,20,p);break;
                 case "close": canvas.drawLine(5,5,19,19,p);canvas.drawLine(19,5,5,19,p);break;
                 case "more": p.setStyle(Paint.Style.FILL);for(int y=5;y<22;y+=7)canvas.drawCircle(12,y,1.5f,p);break;
@@ -135,19 +145,127 @@ final class GamingUi {
         }
     }
     static final class Chart extends View {
+        static final int MAX_SAMPLES = 60;
         private final ArrayDeque<Float> points=new ArrayDeque<>();
         private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-        Chart(Context c){super(c);setContentDescription(c.getString(R.string.gaming_fps_history));}
-        void sample(float fps){points.addLast(fps);while(points.size()>32)points.removeFirst();invalidate();}
+        private final Paint gridPaint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint labelPaint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path linePath=new Path();
+        private final Path fillPath=new Path();
+        Chart(Context c){
+            super(c);
+            setContentDescription(c.getString(R.string.gaming_fps_history));
+            gridPaint.setColor(0x22ffffff);
+            gridPaint.setStrokeWidth(Math.max(1f, dp(c, .75f)));
+            labelPaint.setColor(0x88a4a7b0);
+            labelPaint.setTextSize(dp(c, 8));
+            labelPaint.setFontFeatureSettings("tnum");
+        }
+        void sample(float fps){
+            points.addLast(fps);
+            while(points.size()>MAX_SAMPLES)points.removeFirst();
+            invalidate();
+        }
+        void setHistory(float[] history){
+            points.clear();
+            if(history!=null)for(float v:history)if(Float.isFinite(v)&&v>=0f)points.addLast(v);
+            while(points.size()>MAX_SAMPLES)points.removeFirst();
+            invalidate();
+        }
         void clear(){points.clear();invalidate();}
+        float average(){
+            float sum=0;int n=0;for(float v:points)if(Float.isFinite(v)&&v>=0f){sum+=v;n++;}
+            return n==0?Float.NaN:sum/n;
+        }
+        float min(){
+            float m=Float.MAX_VALUE;int n=0;for(float v:points)if(Float.isFinite(v)&&v>=0f){m=Math.min(m,v);n++;}
+            return n==0?Float.NaN:m;
+        }
+        float max(){
+            float m=0;int n=0;for(float v:points)if(Float.isFinite(v)&&v>=0f){m=Math.max(m,v);n++;}
+            return n==0?Float.NaN:m;
+        }
+        private static int lineColor(float latest, float ceiling){
+            if(!Float.isFinite(latest))return 0xff8fdcff;
+            float ratio=latest/Math.max(30f,ceiling);
+            if(ratio>=0.85f)return 0xff2ee59d;
+            if(ratio>=0.65f)return 0xff62d4ff;
+            if(ratio>=0.45f)return 0xffffc857;
+            return 0xffff6b6b;
+        }
         @Override protected void onDraw(Canvas c){
-            super.onDraw(c);if(points.size()<2)return;
-            float max=30;for(float f:points)if(Float.isFinite(f))max=Math.max(max,f);
-            Path path=new Path();int i=0;boolean open=false;
-            for(float value:points){float x=i++*getWidth()/(float)(points.size()-1);
-                if(!Float.isFinite(value)){open=false;continue;}float y=getHeight()-dp(getContext(),2)-value/max*(getHeight()-dp(getContext(),4));
-                if(!open)path.moveTo(x,y);else path.lineTo(x,y);open=true;}
-            paint.setColor(accent(getContext()));paint.setStrokeWidth(dp(getContext(),2));paint.setStyle(Paint.Style.STROKE);c.drawPath(path,paint);
+            super.onDraw(c);
+            float w=getWidth(), h=getHeight();
+            if(w<=0||h<=0)return;
+            float topPad=dp(getContext(), 6), botPad=dp(getContext(), 6), leftPad=dp(getContext(), 22);
+            float plotW=Math.max(1f, w-leftPad-dp(getContext(), 4));
+            float plotH=Math.max(1f, h-topPad-botPad);
+            float peak=60f;
+            for(float f:points)if(Float.isFinite(f))peak=Math.max(peak,f);
+            float ceiling=peak>95f?120f:peak>65f?90f:60f;
+
+            // Subtle horizontal reference grid lines.
+            float[] ticks={0f, ceiling*0.5f, ceiling};
+            for(float t:ticks){
+                float y=topPad+plotH*(1f-t/ceiling);
+                c.drawLine(leftPad,y,w-dp(getContext(),4),y,gridPaint);
+                c.drawText(Integer.toString(Math.round(t)),dp(getContext(),1),y+dp(getContext(),3),labelPaint);
+            }
+
+            if(points.size()<2)return;
+            Float[] arr=points.toArray(new Float[0]);
+            int n=arr.length;
+            float latest=Float.NaN;
+            linePath.reset(); fillPath.reset();
+            float prevX=0, prevY=0, startX=0;
+            boolean open=false;
+            for(int i=0;i<n;i++){
+                float val=arr[i];
+                float x=leftPad+i*plotW/Math.max(1f,n-1);
+                if(!Float.isFinite(val)||val<0f){open=false;continue;}
+                float clamped=Math.max(0f,Math.min(ceiling,val));
+                float y=topPad+plotH*(1f-clamped/ceiling);
+                latest=val;
+                if(!open){
+                    linePath.moveTo(x,y);
+                    fillPath.moveTo(x,topPad+plotH);
+                    fillPath.lineTo(x,y);
+                    startX=x;
+                    open=true;
+                }else{
+                    float cx=(prevX+x)*0.5f;
+                    linePath.cubicTo(cx,prevY,cx,y,x,y);
+                    fillPath.cubicTo(cx,prevY,cx,y,x,y);
+                }
+                prevX=x; prevY=y;
+            }
+            if(!open)return;
+            int color=lineColor(latest, ceiling);
+            fillPath.lineTo(prevX,topPad+plotH);
+            fillPath.lineTo(startX,topPad+plotH);
+            fillPath.close();
+
+            paint.setStyle(Paint.Style.FILL);
+            paint.setShader(new LinearGradient(0,topPad,0,topPad+plotH,
+                    Color.argb(85,Color.red(color),Color.green(color),Color.blue(color)),
+                    Color.argb(0,Color.red(color),Color.green(color),Color.blue(color)),
+                    Shader.TileMode.CLAMP));
+            c.drawPath(fillPath,paint);
+            paint.setShader(null);
+
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(dp(getContext(), 2));
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeJoin(Paint.Join.ROUND);
+            paint.setColor(color);
+            c.drawPath(linePath,paint);
+
+            // Live glowing head marker.
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.argb(72,Color.red(color),Color.green(color),Color.blue(color)));
+            c.drawCircle(prevX,prevY,dp(getContext(),5),paint);
+            paint.setColor(color);
+            c.drawCircle(prevX,prevY,dp(getContext(),2.5f),paint);
         }
     }
     /** Original procedural art uses the installed app's own icon, never a fake game/banner download. */

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <!-- Replace LineageOS Dialer with Lunaris-AOSP packages_apps_Dialer (16.2) -->
+  <remove-project path="packages/apps/Dialer" optional="true" />
+  <project name="Lunaris-AOSP/packages_apps_Dialer"
+           path="packages/apps/Dialer"
+           remote="heckeroid-github"
+           revision="16.2" />
+</manifest>

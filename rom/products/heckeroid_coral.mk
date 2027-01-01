@@ -58,4 +58,4 @@ $(call inherit-product, vendor/hecker/floral/faceid/faceid.mk)
 # Original Google Camera 8.7.250 split set; remove LineageOS Aperture, AOSP Camera2, and AudioFX.
 $(call inherit-product, vendor/hecker/floral/suite/prebuilts/google-camera/camera.mk)
 PRODUCT_PACKAGES := $(filter-out Aperture Camera2 AudioFX,$(PRODUCT_PACKAGES))
-PRODUCT_PACKAGES += HeckerLibrePods
+PRODUCT_PACKAGES += HeckerLibrePods Dialer

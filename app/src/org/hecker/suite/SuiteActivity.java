@@ -122,6 +122,8 @@ public final class SuiteActivity extends Activity {
                 tile(R.string.lock_screen_title, R.string.lock_screen_summary, R.drawable.ic_lock, v -> open("LockScreenSettingsActivity")));
         addRow(tile(R.string.status_bar_title, R.string.status_bar_summary, R.drawable.ic_signal, v -> open("StatusBarSettingsActivity")),
                 tile(R.string.emoji_styles_title, R.string.emoji_styles_summary, R.drawable.ic_palette, v -> open("EmojiStylesActivity")));
+        addRow(tile(R.string.sidebar_title, R.string.sidebar_summary, R.drawable.ic_sidebar, v -> open("SidebarSettingsActivity")),
+                null);
         section(R.string.lab_section_hardware);
         addRow(tile(R.string.gaming_title, R.string.gaming_summary, R.drawable.ic_gaming, v -> open("GamingActivity")),
                 tile(R.string.motion_sense_title, R.string.motion_sense_summary, R.drawable.ic_motion_sense, v -> openMotionSense()));

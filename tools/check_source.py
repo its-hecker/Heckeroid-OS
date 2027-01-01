@@ -38,7 +38,9 @@ def main():
         "android.permission.CHANGE_OVERLAY_PACKAGES", "android.permission.REBOOT",
         "android.permission.WRITE_SECURE_SETTINGS", "android.permission.SET_WALLPAPER",
         "android.permission.READ_WALLPAPER_INTERNAL", "android.permission.MODIFY_PHONE_STATE",
-        "android.permission.READ_PRIVILEGED_PHONE_STATE", "android.permission.WRITE_APN_SETTINGS"}
+        "android.permission.READ_PRIVILEGED_PHONE_STATE", "android.permission.WRITE_APN_SETTINGS",
+        "android.permission.MEDIA_CONTENT_CONTROL", "android.permission.VIBRATE",
+        "android.permission.WRITE_SETTINGS"}
     assert not any("TEST_LOCK_APPS" in p for p in permissions)
     # LAN discovery needs sockets; hotspot administration remains in a separate UID.
     assert not {"android.permission.NETWORK_SETTINGS", "android.permission.TETHER_PRIVILEGED",
@@ -66,8 +68,8 @@ def main():
     assert library.get(A+"writePermission")==library.get(A+"readPermission")
     assert manifest.find("permission[@"+A+"name='org.hecker.suite.permission.READ_GAME_LIBRARY']").get(A+"protectionLevel")=="signature"
     services = {node.get(A + "name"): node for node in app.findall("service")}
-    tiles = {".SuiteTileService", ".MotionSenseTileService", ".FaceUnlockTileService", ".NetworkLabTileService", ".SensorRecoveryTileService", ".HeckerVpnTileService"}
-    assert set(services) == {".GamingService", ".GamingRecordingService", ".GamingDanmakuService", ".DepthWallpaperJob"} | tiles
+    tiles = {".SuiteTileService", ".MotionSenseTileService", ".FaceUnlockTileService", ".NetworkLabTileService", ".SensorRecoveryTileService", ".HeckerVpnTileService", ".SidebarTileService"}
+    assert set(services) == {".GamingService", ".GamingRecordingService", ".GamingDanmakuService", ".SidebarService", ".DepthWallpaperJob"} | tiles
     for name, node in services.items():
         assert node.get(A + "exported") == ("true" if name in tiles or name == ".DepthWallpaperJob" else "false")
         if name == ".DepthWallpaperJob":
@@ -79,9 +81,10 @@ def main():
             assert node.get(A + "permission") == "android.permission.BIND_QUICK_SETTINGS_TILE"
             assert node.find("intent-filter/action").get(A + "name") == "android.service.quicksettings.action.QS_TILE"
     assert services[".GamingService"].get(A + "foregroundServiceType") == "specialUse"
+    assert services[".SidebarService"].get(A + "foregroundServiceType") == "specialUse"
     assert services[".GamingRecordingService"].get(A + "foregroundServiceType") == "mediaProjection"
     receivers = app.findall("receiver")
-    assert {node.get(A + "name") for node in receivers} == {".GamingBootReceiver", ".AppearanceBootReceiver"}
+    assert {node.get(A + "name") for node in receivers} == {".GamingBootReceiver", ".AppearanceBootReceiver", ".SidebarBootReceiver"}
     assert all(node.get(A + "exported") == "false" for node in receivers)
     appearance = next(node for node in receivers if node.get(A + "name") == ".AppearanceBootReceiver")
     assert appearance.get(A + "directBootAware") == "true"
@@ -96,7 +99,7 @@ def main():
         "android.permission.CHANGE_OVERLAY_PACKAGES", "android.permission.REBOOT",
         "android.permission.WRITE_SECURE_SETTINGS", "android.permission.READ_WALLPAPER_INTERNAL",
         "android.permission.MODIFY_PHONE_STATE", "android.permission.READ_PRIVILEGED_PHONE_STATE",
-        "android.permission.WRITE_APN_SETTINGS"}
+        "android.permission.WRITE_APN_SETTINGS", "android.permission.MEDIA_CONTENT_CONTROL"}
     freeform = ET.parse(ROOT / "configs/hecker-suite-freeform.xml").getroot()
     assert [node.get("name") for node in freeform.findall("feature")] == ["android.software.freeform_window_management"]
     assert '"HeckerSuiteFreeformFeature"' in (ROOT / "Android.bp").read_text()

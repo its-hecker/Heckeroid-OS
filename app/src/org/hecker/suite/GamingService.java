@@ -62,14 +62,19 @@ public final class GamingService extends Service implements GamingOverlay.Action
     }
     private boolean active,brightnessChanged,stateRegistered,packagesRegistered,destroyed;
     private GamingTaskObserver taskObserver;
+    private GamingQsSync qsSync;
+    private final float[] fpsRing=new float[GamingUi.Chart.MAX_SAMPLES];
+    private int fpsRingHead,fpsRingCount;
     private float fps=Float.NaN,sessionBrightness=Float.NaN;
     private long fpsAt,recordGrace,lastFpsUiAt;
     private Intent battery;
     private TaskFpsCallback fpsCallback;
     private final Runnable evaluate=this::evaluate;
     private final BroadcastReceiver state=new BroadcastReceiver(){@Override public void onReceive(Context c,Intent i){
-        if(Intent.ACTION_BATTERY_CHANGED.equals(i.getAction())){battery=i;updateStatus();}
-        else if(Intent.ACTION_SCREEN_OFF.equals(i.getAction())){recordGrace=0;observation.clear();pause();stopForeground(STOP_FOREGROUND_REMOVE);stopSelf();}
+        String action=i.getAction();
+        if(Intent.ACTION_BATTERY_CHANGED.equals(action)){battery=i;updateStatus();}
+        else if(Intent.ACTION_TIME_TICK.equals(action)||Intent.ACTION_TIME_CHANGED.equals(action)||Intent.ACTION_TIMEZONE_CHANGED.equals(action)){if(overlay!=null)overlay.updateClock();}
+        else if(Intent.ACTION_SCREEN_OFF.equals(action)){recordGrace=0;observation.clear();pause();stopForeground(STOP_FOREGROUND_REMOVE);stopSelf();}
         else taskChanged();
     }};
     private final BroadcastReceiver packages=new BroadcastReceiver(){@Override public void onReceive(Context c,Intent i){loadCatalog();}};
@@ -85,13 +90,15 @@ public final class GamingService extends Service implements GamingOverlay.Action
         notifications.createNotificationChannel(new NotificationChannel(CHANNEL,getString(R.string.gaming_monitor),NotificationManager.IMPORTANCE_LOW));
         startForeground(31,notification(),ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         overlay=new GamingOverlay(this,this);
+        qsSync=new GamingQsSync(this,()->{if(!destroyed&&active&&overlay!=null)overlay.refreshQsStates();});
+        qsSync.start();
         GamingPrefs.initializeShortcuts(this);
         GamingPrefs.get(this).registerOnSharedPreferenceChangeListener(this);
         // Clear only this target-37 app's implicit DND rule after a restart.
         focusState(false);danmakuState(false);
         try{
             taskObserver=new GamingTaskObserver(()->main.post(this::taskChanged));
-            IntentFilter filter=new IntentFilter(Intent.ACTION_SCREEN_OFF);filter.addAction(Intent.ACTION_SCREEN_ON);filter.addAction(Intent.ACTION_USER_PRESENT);filter.addAction(Intent.ACTION_BATTERY_CHANGED);
+            IntentFilter filter=new IntentFilter(Intent.ACTION_SCREEN_OFF);filter.addAction(Intent.ACTION_SCREEN_ON);filter.addAction(Intent.ACTION_USER_PRESENT);filter.addAction(Intent.ACTION_BATTERY_CHANGED);filter.addAction(Intent.ACTION_TIME_TICK);filter.addAction(Intent.ACTION_TIME_CHANGED);filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
             battery=registerReceiver(state,filter,Context.RECEIVER_NOT_EXPORTED);stateRegistered=true;
             IntentFilter packageFilter=new IntentFilter(Intent.ACTION_PACKAGE_ADDED);packageFilter.addAction(Intent.ACTION_PACKAGE_REMOVED);packageFilter.addAction(Intent.ACTION_PACKAGE_CHANGED);packageFilter.addDataScheme("package");
             registerReceiver(packages,packageFilter,Context.RECEIVER_NOT_EXPORTED);packagesRegistered=true;loadCatalog();
@@ -188,6 +195,11 @@ public final class GamingService extends Service implements GamingOverlay.Action
             // reformat text and redraw the panel 60-90 times per second.
             if(now-lastFpsUiAt>=250){
                 lastFpsUiAt=now;
+                if(Float.isFinite(fps)){
+                    fpsRing[fpsRingHead]=fps;
+                    fpsRingHead=(fpsRingHead+1)%fpsRing.length;
+                    if(fpsRingCount<fpsRing.length)fpsRingCount++;
+                }
                 overlay.sample(fps);
                 updateStatus();
             }
@@ -197,7 +209,19 @@ public final class GamingService extends Service implements GamingOverlay.Action
     }
     private void stopFps(){
         if(fpsCallback!=null)try{wm.unregisterTaskFpsCallback(fpsCallback);}catch(RuntimeException ignored){}
-        fpsCallback=null;fpsTask=-1;fps=Float.NaN;fpsAt=0;lastFpsUiAt=0;
+        fpsCallback=null;fpsTask=-1;fps=Float.NaN;fpsAt=0;lastFpsUiAt=0;fpsRingHead=0;fpsRingCount=0;
+    }
+    @Override public float[] fpsHistory(){
+        float[] out=new float[fpsRingCount];
+        int start=(fpsRingHead-fpsRingCount+fpsRing.length)%fpsRing.length;
+        for(int i=0;i<fpsRingCount;i++)out[i]=fpsRing[(start+i)%fpsRing.length];
+        return out;
+    }
+    @Override public boolean toggleQsTile(String id){
+        return qsSync!=null&&qsSync.toggleSystemTile(id);
+    }
+    @Override public boolean isQsTileActive(String id){
+        return qsSync!=null&&qsSync.isActive(id);
     }
     private void updateStatus(){
         if(overlay==null||!active)return;
@@ -349,7 +373,7 @@ public final class GamingService extends Service implements GamingOverlay.Action
         if(key.equals("enabled")&&!GamingPrefs.enabled(this)){stopSelf();return;}
         if(key.equals("added")||key.equals("excluded")||key.equals("automatic"))loadCatalog();
         else if(active){
-            rebuildOverlay|=key.equals("left")||key.equals("fps")||key.equals("autohide_handle");
+            rebuildOverlay|=key.equals("left")||key.equals("fps")||key.equals("autohide_handle")||key.equals(GamingQsSync.PREF_TILES);
             main.removeCallbacks(refreshOverlay);main.post(refreshOverlay);
         }
     }
@@ -357,6 +381,7 @@ public final class GamingService extends Service implements GamingOverlay.Action
     @Override public void onTaskRemoved(Intent i){if(GamingPrefs.enabled(this))super.onTaskRemoved(i);else stopSelf();}
     @Override public void onDestroy(){
         destroyed=true;if(current==this)current=null;catalogGeneration++;recordGrace=0;main.removeCallbacksAndMessages(null);pause();
+        if(qsSync!=null){qsSync.stop();qsSync=null;}
         if(taskObserver!=null)try{taskObserver.close();}catch(RuntimeException ignored){}
         if(stateRegistered)unregisterReceiver(state);if(packagesRegistered)unregisterReceiver(packages);
         GamingPrefs.get(this).unregisterOnSharedPreferenceChangeListener(this);worker.shutdown();stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();
