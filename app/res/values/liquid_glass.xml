@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="blur_surfaces_title">Blurred surfaces</string>
+    <string name="blur_dialogs_title">Dialog blur</string>
+    <string name="blur_dialogs_summary">Apply background blur to system dialogs</string>
+    <string name="blur_toasts_title">Toast blur</string>
+    <string name="blur_toasts_summary">Apply background blur to system toasts</string>
+    <string name="blur_power_menu_title">Power menu blur</string>
+    <string name="blur_power_menu_summary">Apply background blur behind the power menu</string>
+    <string name="liquid_glass_title">Liquid glass lens</string>
+    <string name="liquid_glass_summary">Enable edge refraction, directional rim lighting, and chromatic dispersion on blurred surfaces. Test thermals on Pixel 4 XL (Adreno 640).</string>
+    <string name="liquid_glass_refraction">Refraction strength</string>
+    <string name="liquid_glass_chroma">Chromatic dispersion</string>
+    <string name="liquid_glass_bevel">Bevel width</string>
+    <string name="blur_tile_hint">Tip: Add the Blur tile in Quick Settings to toggle window blurs and adjust the system blur radius directly.</string>
+</resources>

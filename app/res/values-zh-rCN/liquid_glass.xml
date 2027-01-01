@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="blur_surfaces_title">模糊界面</string>
+    <string name="blur_dialogs_title">对话框模糊</string>
+    <string name="blur_dialogs_summary">为系统对话框应用背景模糊</string>
+    <string name="blur_toasts_title">提示框模糊</string>
+    <string name="blur_toasts_summary">为系统 Toast 提示应用背景模糊</string>
+    <string name="blur_power_menu_title">电源菜单模糊</string>
+    <string name="blur_power_menu_summary">在电源菜单后方应用背景模糊</string>
+    <string name="liquid_glass_title">液态玻璃透镜</string>
+    <string name="liquid_glass_summary">在模糊表面启用边缘折射、定向高光和色散效果。Pixel 4 XL（Adreno 640）建议观察发热与帧率。</string>
+    <string name="liquid_glass_refraction">折射强度</string>
+    <string name="liquid_glass_chroma">色散强度</string>
+    <string name="liquid_glass_bevel">倒角宽度</string>
+    <string name="blur_tile_hint">提示：可在快捷设置中添加“模糊”磁贴，直接开关窗口模糊并调节系统模糊半径。</string>
+</resources>
