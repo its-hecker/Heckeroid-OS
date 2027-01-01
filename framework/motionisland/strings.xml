@@ -18,4 +18,20 @@
     <string name="hecker_motion_volume_mode">Volume mode</string>
     <string name="hecker_motion_seek_mode">Seek mode</string>
     <string name="hecker_motion_open_player">Open music player</string>
+    <string name="hecker_motion_expand">Expand details</string>
+    <string name="hecker_motion_dismiss">Dismiss</string>
+    <string name="hecker_motion_otp_title">Verification code</string>
+    <string name="hecker_motion_copy_otp">Copy OTP</string>
+    <string name="hecker_motion_otp_copied">Code copied</string>
+    <string name="hecker_motion_reply_hint">Reply…</string>
+    <string name="hecker_motion_reply_send">Send</string>
+    <string name="hecker_motion_call_incoming">Incoming call</string>
+    <string name="hecker_motion_call_active">Active call</string>
+    <string name="hecker_motion_answer">Answer</string>
+    <string name="hecker_motion_decline">Decline</string>
+    <string name="hecker_motion_hang_up">Hang up</string>
+    <string name="hecker_motion_weather">Weather</string>
+    <string name="hecker_motion_steps">Steps</string>
+    <string name="hecker_motion_recent">Recent apps</string>
+    <string name="hecker_motion_notifications">%1$d notifications</string>
 </resources>

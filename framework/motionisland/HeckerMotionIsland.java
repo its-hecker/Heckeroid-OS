@@ -28,12 +28,17 @@ import com.android.systemui.res.R;
 public final class HeckerMotionIsland implements AutoCloseable {
     private static final String TAG = "HeckerMotionIsland";
     private static final String ACTION = "com.google.oslo.HECKER_MOTION_FEEDBACK";
+    static final String ACTION_EVENT = "com.android.systemui.HECKER_ISLAND_EVENT";
     private static final String ISLAND = "hecker_motion_island", CREATURE = "hecker_motion_creature";
     private final Context context;
     private final WindowManager windows;
     private final PowerManager power;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final MotionIslandState state = new MotionIslandState();
+    private final MotionIslandEvents events = new MotionIslandEvents();
+    private final java.util.Map<String, HeckerMotionIslandDialog.CallActions> callActionsMap = new java.util.HashMap<>();
+    private final java.util.Map<String, HeckerMotionIslandDialog.ReplyAction> replyActionsMap = new java.util.HashMap<>();
+    private final java.util.Map<String, android.app.PendingIntent> contentIntentsMap = new java.util.HashMap<>();
     private final HeckerQsMedia music;
     private HeckerQsMedia.Snapshot media = new HeckerQsMedia.Snapshot(null);
     private MediaSession.Token lastPlaying, feedbackToken, dialogToken;
@@ -41,11 +46,11 @@ public final class HeckerMotionIsland implements AutoCloseable {
     private long transientUntil,skipUntil;
     private int renderedHeight=32, renderedWidth=124, renderedX, renderedY;
     private boolean mediaObserved;
-    private String beforeIdentity;
+    private String beforeIdentity, eventDialogKey;
     private MotionIslandView capsule;
     private MotionAstronautView astronaut;
-    private Dialog dialog;
-    private boolean ambient = true, screenOff, closed, refreshing, actionRegistered, environmentRegistered;
+    private Dialog dialog, eventDialog;
+    private boolean ambient = true, screenOff, closed, refreshing, actionRegistered, eventRegistered, environmentRegistered;
     private final ContentObserver observer = new ContentObserver(main) {
         @Override public void onChange(boolean selfChange) { refresh(); }
     };
@@ -89,6 +94,9 @@ public final class HeckerMotionIsland implements AutoCloseable {
             context.registerReceiver(actions, new IntentFilter(ACTION),
                     "android.permission.STATUS_BAR_SERVICE", main, Context.RECEIVER_EXPORTED);
             actionRegistered = true;
+            context.registerReceiver(eventReceiver, new IntentFilter(ACTION_EVENT),
+                    "android.permission.STATUS_BAR_SERVICE", main, Context.RECEIVER_EXPORTED);
+            eventRegistered = true;
             IntentFilter filter = new IntentFilter(Intent.ACTION_USER_SWITCHED);
             filter.addAction(Intent.ACTION_CONFIGURATION_CHANGED);
             filter.addAction(Intent.ACTION_SCREEN_OFF);
@@ -96,7 +104,8 @@ public final class HeckerMotionIsland implements AutoCloseable {
             filter.addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED);
             context.registerReceiver(environment, filter, Context.RECEIVER_NOT_EXPORTED);
             environmentRegistered = true;
-            for (String key : new String[]{ISLAND, CREATURE, "aware_enabled", "hecker_motion_character", "hecker_motion_bar_height", "hecker_motion_bar_width", "hecker_motion_bar_x", "hecker_motion_bar_y", "hecker_motion_media_events"})
+            for (String key : new String[]{ISLAND, CREATURE, "aware_enabled", "hecker_motion_character", "hecker_motion_bar_height", "hecker_motion_bar_width", "hecker_motion_bar_x", "hecker_motion_bar_y", "hecker_motion_media_events",
+                    "hecker_motion_notifications", "hecker_motion_calls", "hecker_motion_weather", "hecker_motion_steps", "hecker_motion_recent", "hecker_motion_morph"})
                 context.getContentResolver().registerContentObserver(Settings.Secure.getUriFor(key),
                         false, observer, UserHandle.USER_ALL);
         } catch (RuntimeException unavailable) { close(); throw unavailable; }
@@ -140,13 +149,150 @@ public final class HeckerMotionIsland implements AutoCloseable {
             }
         }
     };
+    private final BroadcastReceiver eventReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent intent) {
+            if (closed || !ACTION_EVENT.equals(intent.getAction())) return;
+            try {
+                handleIslandEvent(intent);
+            } catch (RuntimeException malformed) {
+                Log.w(TAG, "Invalid island event", malformed);
+            }
+        }
+    };
+    private void handleIslandEvent(Intent intent) {
+        int user = ActivityManager.getCurrentUser();
+        String kind = intent.getStringExtra("event_type");
+        if (kind == null) return;
+        long time = now();
+        String key = intent.getStringExtra("key");
+        String pkg = intent.getStringExtra("package");
+        String title = intent.getStringExtra("title");
+        String text = intent.getStringExtra("text");
+        switch (kind) {
+            case "notification": {
+                if (!setting("hecker_motion_notifications", 1, user) || key == null || key.isEmpty()) return;
+                String otp = MotionIslandEvents.extractOtp(title, text);
+                android.app.PendingIntent replyIntent = intent.getParcelableExtra("reply_intent", android.app.PendingIntent.class);
+                android.app.RemoteInput remoteInput = intent.getParcelableExtra("remote_input", android.app.RemoteInput.class);
+                boolean hasReply = replyIntent != null && remoteInput != null;
+                if (hasReply) replyActionsMap.put(key, new HeckerMotionIslandDialog.ReplyAction(
+                        replyIntent, remoteInput, intent.getStringExtra("reply_label")));
+                else replyActionsMap.remove(key);
+                android.app.PendingIntent content = intent.getParcelableExtra("content_intent", android.app.PendingIntent.class);
+                if (content != null) contentIntentsMap.put(key, content);
+                else contentIntentsMap.remove(key);
+                int type = otp != null ? MotionIslandEvents.TYPE_OTP : MotionIslandEvents.TYPE_NOTIFICATION;
+                long duration = otp != null ? MotionIslandEvents.OTP_DURATION_MS : MotionIslandEvents.NOTIFICATION_DURATION_MS;
+                events.put(new MotionIslandEvents.PillEvent(type, key, pkg, title, text, otp,
+                        false, false, hasReply, MotionIslandEvents.CALL_SRC_STANDARD, time, time + duration), time);
+                scheduleEventPrune(duration);
+                break;
+            }
+            case "call": {
+                if (!setting("hecker_motion_calls", 1, user) || key == null || key.isEmpty()) return;
+                boolean incoming = intent.getIntExtra("incoming", 0) != 0;
+                boolean ongoing = intent.getIntExtra("ongoing", 1) != 0;
+                int source = intent.getIntExtra("call_source", MotionIslandEvents.CALL_SRC_STANDARD);
+                if (source == MotionIslandEvents.CALL_SRC_STANDARD) {
+                    if (MotionIslandEvents.isTelegramPackage(pkg)) source = MotionIslandEvents.CALL_SRC_TELEGRAM;
+                    else if (MotionIslandEvents.isWhatsAppPackage(pkg)) source = MotionIslandEvents.CALL_SRC_WHATSAPP;
+                }
+                android.app.PendingIntent answer = intent.getParcelableExtra("answer_intent", android.app.PendingIntent.class);
+                android.app.PendingIntent decline = intent.getParcelableExtra("decline_intent", android.app.PendingIntent.class);
+                android.app.PendingIntent hangUp = intent.getParcelableExtra("hangup_intent", android.app.PendingIntent.class);
+                callActionsMap.put(key, new HeckerMotionIslandDialog.CallActions(answer, decline, hangUp));
+                android.app.PendingIntent content = intent.getParcelableExtra("content_intent", android.app.PendingIntent.class);
+                if (content != null) contentIntentsMap.put(key, content);
+                events.put(new MotionIslandEvents.PillEvent(MotionIslandEvents.TYPE_CALL, key, pkg, title, text,
+                        null, incoming, ongoing, false, source, time, 0L), time);
+                break;
+            }
+            case "weather": {
+                if (!setting("hecker_motion_weather", 0, user)) return;
+                String summary = MotionIslandEvents.weatherSummary(
+                        intent.getStringExtra("temperature"), intent.getStringExtra("condition"));
+                if (summary.isEmpty()) return;
+                events.put(new MotionIslandEvents.PillEvent(MotionIslandEvents.TYPE_WEATHER, "weather", pkg,
+                        title != null ? title : context.getString(R.string.hecker_motion_weather), summary,
+                        null, false, false, false, MotionIslandEvents.CALL_SRC_STANDARD,
+                        time, time + MotionIslandEvents.WEATHER_DURATION_MS), time);
+                scheduleEventPrune(MotionIslandEvents.WEATHER_DURATION_MS);
+                break;
+            }
+            case "steps": {
+                if (!setting("hecker_motion_steps", 0, user)) return;
+                String summary = MotionIslandEvents.stepsSummary(
+                        intent.getIntExtra("steps", 0), intent.getIntExtra("goal", 0));
+                events.put(new MotionIslandEvents.PillEvent(MotionIslandEvents.TYPE_STEPS, "steps", pkg,
+                        title != null ? title : context.getString(R.string.hecker_motion_steps), summary,
+                        null, false, false, false, MotionIslandEvents.CALL_SRC_STANDARD,
+                        time, time + MotionIslandEvents.STEPS_DURATION_MS), time);
+                scheduleEventPrune(MotionIslandEvents.STEPS_DURATION_MS);
+                break;
+            }
+            case "recent": {
+                if (!setting("hecker_motion_recent", 0, user)) return;
+                String pkgs = intent.getStringExtra("recent_packages");
+                String labels = intent.getStringExtra("recent_labels");
+                java.util.List<MotionIslandEvents.RecentEntry> list = new java.util.ArrayList<>();
+                if (pkgs != null && !pkgs.isEmpty()) {
+                    String[] pArr = pkgs.split(",");
+                    String[] lArr = labels == null ? new String[0] : labels.split(",");
+                    for (int i = 0; i < pArr.length; i++) {
+                        String p = pArr[i].trim();
+                        if (p.isEmpty()) continue;
+                        String l = i < lArr.length ? lArr[i].trim() : p;
+                        list.add(new MotionIslandEvents.RecentEntry(p, l));
+                    }
+                }
+                events.setRecents(list, time);
+                if (!list.isEmpty()) {
+                    events.put(new MotionIslandEvents.PillEvent(MotionIslandEvents.TYPE_RECENT, "recent", "",
+                            context.getString(R.string.hecker_motion_recent), "", null,
+                            false, false, false, MotionIslandEvents.CALL_SRC_STANDARD,
+                            time, time + MotionIslandEvents.RECENT_DURATION_MS), time);
+                    scheduleEventPrune(MotionIslandEvents.RECENT_DURATION_MS);
+                }
+                break;
+            }
+            case "notification_removed":
+            case "call_ended":
+                clearEventData(key, time);
+                break;
+            case "clear":
+                clearAllEvents();
+                break;
+            default:
+                return;
+        }
+        refresh();
+    }
+    private void clearEventData(String key, long time) {
+        if (key == null) return;
+        events.remove(key, time);
+        callActionsMap.remove(key);
+        replyActionsMap.remove(key);
+        contentIntentsMap.remove(key);
+        if (key.equals(eventDialogKey)) dismissEventDialog();
+    }
+    private void clearAllEvents() {
+        events.clear();
+        callActionsMap.clear();
+        replyActionsMap.clear();
+        contentIntentsMap.clear();
+        dismissEventDialog();
+    }
+    private void scheduleEventPrune(long delayMs) {
+        main.removeCallbacks(pruneEvents);
+        main.postDelayed(pruneEvents, Math.max(250L, delayMs + 50L));
+    }
     private final BroadcastReceiver environment = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent intent) {
             String action = intent.getAction();
             if (Intent.ACTION_SCREEN_OFF.equals(action)) screenOff = true;
             if (Intent.ACTION_SCREEN_ON.equals(action)) screenOff = false;
             if (Intent.ACTION_USER_SWITCHED.equals(action) || Intent.ACTION_CONFIGURATION_CHANGED.equals(action)) {
-                state.clear(); lastPlaying = null; feedbackToken = null;
+                state.clear(); clearAllEvents(); lastPlaying = null; feedbackToken = null;
                 music.stop(); media = new HeckerQsMedia.Snapshot(null); mediaObserved = false;
                 removeViews(); dismissDialog();
             }
@@ -166,7 +312,18 @@ public final class HeckerMotionIsland implements AutoCloseable {
             if (awake && enabled) music.start();
             else {
                 music.stop(); media = new HeckerQsMedia.Snapshot(null); mediaObserved = false; lastPlaying = null;
-                dismissDialog();
+                dismissDialog(); dismissEventDialog();
+            }
+            if (!awake || !enabled) clearAllEvents();
+            else {
+                if (!setting("hecker_motion_notifications", 1, user)) {
+                    events.clearByType(MotionIslandEvents.TYPE_NOTIFICATION, now());
+                    events.clearByType(MotionIslandEvents.TYPE_OTP, now());
+                }
+                if (!setting("hecker_motion_calls", 1, user)) events.clearByType(MotionIslandEvents.TYPE_CALL, now());
+                if (!setting("hecker_motion_weather", 0, user)) events.clearByType(MotionIslandEvents.TYPE_WEATHER, now());
+                if (!setting("hecker_motion_steps", 0, user)) events.clearByType(MotionIslandEvents.TYPE_STEPS, now());
+                if (!setting("hecker_motion_recent", 0, user)) events.clearByType(MotionIslandEvents.TYPE_RECENT, now());
             }
             int action = state.current(now());
             boolean skipping = action == MotionIslandState.NEXT || action == MotionIslandState.PREVIOUS;
@@ -178,6 +335,7 @@ public final class HeckerMotionIsland implements AutoCloseable {
             if (!media.active && !holding) { state.clear(); feedbackToken = null; }
             if (dialog != null && (!awake || !enabled || dialogToken == null
                     || !music.snapshotFor(dialogToken).active)) dismissDialog();
+            if (eventDialog != null && (eventDialogKey == null || events.primary(now()) == null)) dismissEventDialog();
             if (feedbackToken != null && state.current(now()) != MotionIslandState.NONE) {
                 HeckerQsMedia.Snapshot result = music.snapshotFor(feedbackToken);
                 boolean confirmed = state.confirmed || state.action == MotionIslandState.PLAY && result.playing
@@ -192,13 +350,18 @@ public final class HeckerMotionIsland implements AutoCloseable {
         } finally { refreshing = false; }
     }
     private void render() {
-        if (!state.visible(now())) { removeViews(); return; }
+        long time = now();
+        int user = ActivityManager.getCurrentUser();
+        boolean awake = !ambient && !screenOff && power.isInteractive();
+        boolean enabled = setting(ISLAND, 1, user) && setting("aware_enabled", 0, user);
+        MotionIslandEvents.PillEvent primaryEvent = awake && enabled ? events.primary(time) : null;
+        if (!state.visible(time) && primaryEvent == null) { removeViews(); return; }
         int height=Math.max(26,Math.min(56,Settings.Secure.getIntForUser(context.getContentResolver(),
-            "hecker_motion_bar_height",32,ActivityManager.getCurrentUser())));
+            "hecker_motion_bar_height",32,user)));
         int width=Math.max(92,Math.min(220,Settings.Secure.getIntForUser(context.getContentResolver(),
-            "hecker_motion_bar_width",124,ActivityManager.getCurrentUser())));
-        int x=Settings.Secure.getIntForUser(context.getContentResolver(),"hecker_motion_bar_x",0,ActivityManager.getCurrentUser());
-        int y=Settings.Secure.getIntForUser(context.getContentResolver(),"hecker_motion_bar_y",0,ActivityManager.getCurrentUser());
+            "hecker_motion_bar_width",124,user)));
+        int x=Settings.Secure.getIntForUser(context.getContentResolver(),"hecker_motion_bar_x",0,user);
+        int y=Settings.Secure.getIntForUser(context.getContentResolver(),"hecker_motion_bar_y",0,user);
         x=Math.max(-160,Math.min(160,x));y=Math.max(0,Math.min(160,y));
         if(height!=renderedHeight||width!=renderedWidth||x!=renderedX||y!=renderedY){
             removeViews();renderedHeight=height;renderedWidth=width;renderedX=x;renderedY=y;
@@ -210,10 +373,23 @@ public final class HeckerMotionIsland implements AutoCloseable {
             if (!add(view, dp(width), dp(height), 0, false, "HeckerMotionIsland")) return;
             capsule = view;
         }
-        String label = state.current(now()) == MotionIslandState.NONE
+        if (primaryEvent != null) {
+            int badge = events.notificationCount(time);
+            boolean isCall = primaryEvent.type == MotionIslandEvents.TYPE_CALL;
+            boolean isOtp = primaryEvent.type == MotionIslandEvents.TYPE_OTP;
+            int accent = isCall ? (primaryEvent.incomingCall ? 0xff4be39a : 0xff70d0fb)
+                    : isOtp ? 0xffffbe65 : 0xff70d0fb;
+            String pillText = isOtp && primaryEvent.otpCode != null
+                    ? MotionIslandEvents.formatOtpForDisplay(primaryEvent.otpCode)
+                    : !primaryEvent.title.isEmpty() ? primaryEvent.title : primaryEvent.text;
+            capsule.updateEvent(pillText, badge, accent, isCall, isOtp, isCall, animate);
+            removeAstronaut();
+            return;
+        }
+        String label = state.current(time) == MotionIslandState.NONE
                 ? (media.title == null ? context.getString(R.string.hecker_motion_playing) : media.title) : label();
         capsule.update(media, label, animate);
-        if (state.creatureVisible(now()) && dialog == null) {
+        if (state.creatureVisible(time) && dialog == null) {
             if (astronaut == null) {
                 MotionAstronautView view = new MotionAstronautView(context);
                 // Match MotionIslandView's painted bottom, including density rounding.
@@ -248,7 +424,48 @@ public final class HeckerMotionIsland implements AutoCloseable {
         }
     }
     private void openPlayer() {
-        if (dialog != null || !state.visible(now()) || media.token == null) return;
+        long time = now();
+        MotionIslandEvents.PillEvent primaryEvent = events.primary(time);
+        if (primaryEvent != null) {
+            if (eventDialog != null) { dismissEventDialog(); return; }
+            dismissDialog();
+            try {
+                boolean morph = ValueAnimator.areAnimatorsEnabled() && !power.isPowerSaveMode()
+                        && setting("hecker_motion_morph", 1, ActivityManager.getCurrentUser());
+                eventDialogKey = primaryEvent.key;
+                events.setExpanded(true, time);
+                eventDialog = HeckerMotionIslandDialog.show(context, primaryEvent,
+                        events.notificationCount(time),
+                        callActionsMap.get(primaryEvent.key),
+                        replyActionsMap.get(primaryEvent.key),
+                        events.recents(), morph,
+                        new HeckerMotionIslandDialog.Callbacks() {
+                            @Override public void onDismissed() {
+                                eventDialog = null; eventDialogKey = null;
+                                events.setExpanded(false, now()); refresh();
+                            }
+                            @Override public void onClearEvent(String key) {
+                                clearEventData(key, now()); refresh();
+                            }
+                            @Override public void onOpenContent(String key) {
+                                android.app.PendingIntent pi = contentIntentsMap.get(key);
+                                if (pi != null) try { pi.send(); } catch (android.app.PendingIntent.CanceledException | RuntimeException ignored) { }
+                            }
+                            @Override public void onLaunchPackage(String packageName) {
+                                Intent launch = context.getPackageManager().getLaunchIntentForPackage(packageName);
+                                if (launch != null) {
+                                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                    try { context.startActivity(launch); } catch (RuntimeException ignored) { }
+                                }
+                            }
+                        });
+            } catch (RuntimeException unavailable) {
+                eventDialogKey = null; events.setExpanded(false, now());
+                Log.w(TAG, "Island event card unavailable", unavailable);
+            }
+            return;
+        }
+        if (dialog != null || !state.visible(time) || media.token == null) return;
         try {
             dialogToken = media.token;
             dialog = HeckerMotionMediaDialog.show(context, dialogToken, () -> {
@@ -261,6 +478,10 @@ public final class HeckerMotionIsland implements AutoCloseable {
     }
     private void dismissDialog() {
         Dialog old = dialog; dialog = null; dialogToken = null;
+        if (old != null) old.dismiss();
+    }
+    private void dismissEventDialog() {
+        Dialog old = eventDialog; eventDialog = null; eventDialogKey = null;
         if (old != null) old.dismiss();
     }
     private String label() {
@@ -283,6 +504,7 @@ public final class HeckerMotionIsland implements AutoCloseable {
     }
     private final Runnable expire = () -> { state.clear(); feedbackToken = null; refresh(); };
     private final Runnable settleSkip=()->{skipUntil=0;refresh();};
+    private final Runnable pruneEvents = () -> { events.prune(now()); refresh(); };
     private void removeAstronaut() {
         if (astronaut == null) return;
         astronaut.stop(); remove(astronaut); astronaut = null;
@@ -298,9 +520,10 @@ public final class HeckerMotionIsland implements AutoCloseable {
     @Override public void close() {
         if (closed) return;
         closed = true; main.removeCallbacksAndMessages(null);
-        music.stop(); dismissDialog(); removeViews();
+        music.stop(); dismissDialog(); clearAllEvents(); removeViews();
         context.getContentResolver().unregisterContentObserver(observer);
         if (actionRegistered) context.unregisterReceiver(actions);
+        if (eventRegistered) context.unregisterReceiver(eventReceiver);
         if (environmentRegistered) context.unregisterReceiver(environment);
     }
     private static long now() { return SystemClock.elapsedRealtime(); }

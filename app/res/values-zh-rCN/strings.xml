@@ -220,6 +220,13 @@
     <string name="gaming_clean">清理后台</string>
     <string name="gaming_clean_summary">保留游戏和正在运行的服务</string>
     <string name="gaming_clean_result">已请求清理 %1$d 个缓存应用。</string>
+    <string name="gaming_clean_result_freed">已释放约 %2$s（%1$d 个缓存应用）。</string>
+    <string name="gaming_low_resolution">降低分辨率 (70%)</string>
+    <string name="gaming_low_resolution_summary">将渲染比例设为 70% 以提升帧率并降低发热，切换后会重启游戏。</string>
+    <string name="gaming_low_resolution_restart">分辨率已更新。如游戏正在运行请重新打开。</string>
+    <string name="gaming_low_resolution_unavailable">当前版本不支持按游戏缩放分辨率。</string>
+    <string name="gaming_auto_apply_mode">启动时自动应用已保存模式</string>
+    <string name="gaming_auto_apply_mode_summary">进入游戏时恢复已保存的性能、均衡或省电模式。</string>
     <string name="gaming_screenshot">截图</string>
     <string name="gaming_record">录屏</string>
     <string name="gaming_stop_record">停止录制</string>

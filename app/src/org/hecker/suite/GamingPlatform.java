@@ -135,7 +135,95 @@ final class GamingPlatform {
         DisplayManager.class.getMethod("setTemporaryBrightness", int.class, float.class)
                 .invoke(c.getSystemService(DisplayManager.class), 0, value);
     }
-    static int clean(Context c, String game) {
+    static final float LOW_RESOLUTION_SCALE = 0.7f;
+    static final float SCALE_DISABLED = -1f;
+    private static final int[] SCALED_MODES = {1, 2, 3};
+
+    static final class CleanResult {
+        final int count;
+        final long freedBytes;
+        CleanResult(int count, long freedBytes) {
+            this.count = count;
+            this.freedBytes = Math.max(0L, freedBytes);
+        }
+    }
+
+    private static Object gameManagerService() throws ReflectiveOperationException {
+        Class<?> sm = Class.forName("android.os.ServiceManager");
+        Object binder = sm.getMethod("getService", String.class).invoke(null, "game");
+        if (binder == null) return null;
+        Class<?> stub = Class.forName("android.app.IGameManagerService$Stub");
+        return stub.getMethod("asInterface", Class.forName("android.os.IBinder")).invoke(null, binder);
+    }
+
+    static boolean lowResolutionSupported(Context c, String pkg) {
+        if (pkg == null) return false;
+        try {
+            Object svc = gameManagerService();
+            if (svc == null) return false;
+            svc.getClass().getMethod("getResolutionScalingFactor", String.class, int.class, int.class);
+            svc.getClass().getMethod("updateResolutionScalingFactor", String.class, int.class, float.class, int.class);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException unavailable) {
+            return false;
+        }
+    }
+
+    static boolean isLowResolution(Context c, String pkg) {
+        if (pkg == null) return false;
+        try {
+            Object svc = gameManagerService();
+            if (svc == null) return GamingPrefs.get(c).getBoolean("low_res_" + pkg, false);
+            int userId = Process.myUid() / 100000;
+            float factor = (float) svc.getClass()
+                    .getMethod("getResolutionScalingFactor", String.class, int.class, int.class)
+                    .invoke(svc, pkg, 1, userId);
+            return factor > 0f;
+        } catch (ReflectiveOperationException | RuntimeException unavailable) {
+            return GamingPrefs.get(c).getBoolean("low_res_" + pkg, false);
+        }
+    }
+
+    static boolean setLowResolution(Context c, String pkg, boolean enabled, boolean forceStop) {
+        if (pkg == null) return false;
+        try {
+            Object svc = gameManagerService();
+            if (svc == null) return false;
+            int userId = Process.myUid() / 100000;
+            float current = (float) svc.getClass()
+                    .getMethod("getResolutionScalingFactor", String.class, int.class, int.class)
+                    .invoke(svc, pkg, 1, userId);
+            if ((current > 0f) == enabled) {
+                GamingPrefs.get(c).edit().putBoolean("low_res_" + pkg, enabled).apply();
+                return false;
+            }
+            float scale = enabled ? LOW_RESOLUTION_SCALE : SCALE_DISABLED;
+            java.lang.reflect.Method update = svc.getClass().getMethod(
+                    "updateResolutionScalingFactor", String.class, int.class, float.class, int.class);
+            for (int mode : SCALED_MODES) update.invoke(svc, pkg, mode, scale, userId);
+            int preferred = GamingPrefs.get(c).getInt("profile_" + pkg, 1);
+            if (preferred < 1 || preferred > 3) preferred = 1;
+            try {
+                svc.getClass().getMethod("setGameMode", String.class, int.class, int.class)
+                        .invoke(svc, pkg, preferred, userId);
+            } catch (ReflectiveOperationException | RuntimeException ignored) { }
+            if (forceStop) {
+                ActivityManager am = c.getSystemService(ActivityManager.class);
+                try {
+                    am.getClass().getMethod("forceStopPackageAsUser", String.class, int.class)
+                            .invoke(am, pkg, userId);
+                } catch (ReflectiveOperationException | RuntimeException ignored) {
+                    am.killBackgroundProcesses(pkg);
+                }
+            }
+            GamingPrefs.get(c).edit().putBoolean("low_res_" + pkg, enabled).apply();
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException unavailable) {
+            return false;
+        }
+    }
+    static int clean(Context c, String game) { return cleanDetailed(c, game).count; }
+    static CleanResult cleanDetailed(Context c, String game) {
         ActivityManager am = c.getSystemService(ActivityManager.class);
         Set<Integer> protectedUids = new HashSet<>();
         Set<String> protectedPackages = new HashSet<>(GamingPrefs.shortcuts(c));
@@ -151,7 +239,7 @@ final class GamingPlatform {
         }
         Set<String> candidates = new HashSet<>();
         java.util.List<ActivityManager.RunningAppProcessInfo> processes = am.getRunningAppProcesses();
-        if (processes == null) return 0;
+        if (processes == null) return new CleanResult(0, 0L);
         Set<Integer> systemUids = new HashSet<>();
         // Protect the complete UID if any sibling process owns an active service.
         // killBackgroundProcesses acts on a package, rather than one selected PID.
@@ -167,14 +255,27 @@ final class GamingPlatform {
             }
             if (system) systemUids.add(process.uid);
         }
+        java.util.List<Integer> targetPids = new java.util.ArrayList<>();
         for (ActivityManager.RunningAppProcessInfo process : processes) {
             if (process.pkgList == null) continue;
             if (GamingPolicy.canClean(process.uid, Process.myUid(), process.importance, systemUids.contains(process.uid), protectedUids)) {
-                for (String pkg : process.pkgList) if (!protectedPackages.contains(pkg)) candidates.add(pkg);
+                boolean added = false;
+                for (String pkg : process.pkgList) if (!protectedPackages.contains(pkg)) { candidates.add(pkg); added = true; }
+                if (added && process.pid > 0) targetPids.add(process.pid);
             }
         }
+        long freedBytes = 0L;
+        if (!targetPids.isEmpty()) {
+            try {
+                int[] pids = new int[targetPids.size()];
+                for (int i = 0; i < targetPids.size(); i++) pids[i] = targetPids.get(i);
+                android.os.Debug.MemoryInfo[] mem = am.getProcessMemoryInfo(pids);
+                if (mem != null) for (android.os.Debug.MemoryInfo info : mem)
+                    if (info != null) freedBytes += Math.max(0L, info.getTotalPss()) * 1024L;
+            } catch (RuntimeException ignored) { freedBytes = 0L; }
+        }
         for (String pkg : candidates) am.killBackgroundProcesses(pkg);
-        return candidates.size();
+        return new CleanResult(candidates.size(), freedBytes);
     }
     private GamingPlatform() {}
 }

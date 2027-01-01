@@ -114,6 +114,8 @@
   "frameworks/base/packages/SystemUI/res/values-zh-rCN/hecker_ims.xml": "framework/ims/strings-zh.xml",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerMotionIsland.java": "framework/motionisland/HeckerMotionIsland.java",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/MotionIslandState.java": "framework/motionisland/MotionIslandState.java",
+  "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/MotionIslandEvents.java": "framework/motionisland/MotionIslandEvents.java",
+  "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/HeckerMotionIslandDialog.java": "framework/motionisland/HeckerMotionIslandDialog.java",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/MotionIslandView.java": "framework/motionisland/MotionIslandView.java",
   "frameworks/base/packages/SystemUI/src/com/android/systemui/hecker/OsloGlowVisibility.java": "framework/motionisland/OsloGlowVisibility.java",
   "frameworks/base/packages/SystemUI/res/values/hecker_motion_island.xml": "framework/motionisland/strings.xml",

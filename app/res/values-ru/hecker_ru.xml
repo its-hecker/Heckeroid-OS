@@ -131,6 +131,13 @@
     <string name="gaming_clean">Очистка памяти</string>
     <string name="gaming_clean_summary">Игра и активные службы продолжат работу</string>
     <string name="gaming_clean_result">Запрошена очистка для кэшированных приложений: %1$d.</string>
+    <string name="gaming_clean_result_freed">Освобождено ~%2$s (%1$d кэш. прил.).</string>
+    <string name="gaming_low_resolution">Пониженное разрешение (70%)</string>
+    <string name="gaming_low_resolution_summary">Масштаб рендеринга 70% для более плавного FPS и меньшего нагрева. Перезапускает игру.</string>
+    <string name="gaming_low_resolution_restart">Разрешение обновлено. Перезапустите игру, если она открыта.</string>
+    <string name="gaming_low_resolution_unavailable">Масштабирование разрешения недоступно в этой сборке.</string>
+    <string name="gaming_auto_apply_mode">Автоприменение режима игры</string>
+    <string name="gaming_auto_apply_mode_summary">Восстанавливать сохранённый профиль (Производительность, Баланс, Энергосбережение) при запуске игры.</string>
     <string name="gaming_screenshot">Снимок экрана</string>
     <string name="gaming_record">Запись</string>
     <string name="gaming_stop_record">Остановить запись</string>

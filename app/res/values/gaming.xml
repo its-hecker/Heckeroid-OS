@@ -71,6 +71,13 @@
     <string name="gaming_clean">Memory clean</string>
     <string name="gaming_clean_summary">Keep the game and active services running</string>
     <string name="gaming_clean_result">Cleanup requested for %1$d cached apps.</string>
+    <string name="gaming_clean_result_freed">Freed ~%2$s across %1$d cached apps.</string>
+    <string name="gaming_low_resolution">Lower resolution (70%)</string>
+    <string name="gaming_low_resolution_summary">Scale rendering to 70% for smoother FPS and lower heat. Restarts the game.</string>
+    <string name="gaming_low_resolution_restart">Resolution updated. Restart the game if it is open.</string>
+    <string name="gaming_low_resolution_unavailable">Per-game resolution scaling is unavailable on this build.</string>
+    <string name="gaming_auto_apply_mode">Auto-apply saved game mode</string>
+    <string name="gaming_auto_apply_mode_summary">Restore each game\'s saved Performance, Balanced, or Battery profile on launch.</string>
     <string name="gaming_screenshot">Screenshot</string>
     <string name="gaming_record">Record</string>
     <string name="gaming_stop_record">Stop recording</string>

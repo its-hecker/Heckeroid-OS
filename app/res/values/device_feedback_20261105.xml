@@ -2,6 +2,12 @@
     <string name="motion_bar_horizontal">Motion bar horizontal position</string>
     <string name="motion_bar_vertical">Motion bar vertical position</string>
     <string name="motion_media_events">Show companion on media play, pause and track changes</string>
+    <string name="motion_island_notifications">2-stage notifications, count badge &amp; OTP copy</string>
+    <string name="motion_island_calls">CallStyle, Telegram &amp; WhatsApp calls</string>
+    <string name="motion_island_morph">Morph expansion animation</string>
+    <string name="motion_island_weather">Weather events</string>
+    <string name="motion_island_steps">Step counter events</string>
+    <string name="motion_island_recent">Recent apps panel</string>
     <string name="headphones_glass">Frosted glass connection popup</string>
     <string name="compat_rom_global">Custom ROM visibility protection is enabled across apps. Choose which apps use the other compatibility controls.</string>
 </resources>

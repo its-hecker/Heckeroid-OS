@@ -18,4 +18,20 @@
     <string name="hecker_motion_volume_mode">音量模式</string>
     <string name="hecker_motion_seek_mode">进度模式</string>
     <string name="hecker_motion_open_player">打开音乐播放器</string>
+    <string name="hecker_motion_expand">展开详情</string>
+    <string name="hecker_motion_dismiss">关闭</string>
+    <string name="hecker_motion_otp_title">验证码</string>
+    <string name="hecker_motion_copy_otp">复制验证码</string>
+    <string name="hecker_motion_otp_copied">已复制验证码</string>
+    <string name="hecker_motion_reply_hint">回复…</string>
+    <string name="hecker_motion_reply_send">发送</string>
+    <string name="hecker_motion_call_incoming">来电</string>
+    <string name="hecker_motion_call_active">通话中</string>
+    <string name="hecker_motion_answer">接听</string>
+    <string name="hecker_motion_decline">拒接</string>
+    <string name="hecker_motion_hang_up">挂断</string>
+    <string name="hecker_motion_weather">天气</string>
+    <string name="hecker_motion_steps">步数</string>
+    <string name="hecker_motion_recent">最近应用</string>
+    <string name="hecker_motion_notifications">%1$d 条通知</string>
 </resources>

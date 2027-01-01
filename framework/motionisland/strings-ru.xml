@@ -18,4 +18,20 @@
     <string name="hecker_motion_volume_mode">Режим громкости</string>
     <string name="hecker_motion_seek_mode">Режим перемотки</string>
     <string name="hecker_motion_open_player">Открыть музыкальный плеер</string>
+    <string name="hecker_motion_expand">Развернуть</string>
+    <string name="hecker_motion_dismiss">Закрыть</string>
+    <string name="hecker_motion_otp_title">Код подтверждения</string>
+    <string name="hecker_motion_copy_otp">Копировать</string>
+    <string name="hecker_motion_otp_copied">Код скопирован</string>
+    <string name="hecker_motion_reply_hint">Ответить…</string>
+    <string name="hecker_motion_reply_send">Отправить</string>
+    <string name="hecker_motion_call_incoming">Входящий вызов</string>
+    <string name="hecker_motion_call_active">Активный вызов</string>
+    <string name="hecker_motion_answer">Ответить</string>
+    <string name="hecker_motion_decline">Отклонить</string>
+    <string name="hecker_motion_hang_up">Завершить</string>
+    <string name="hecker_motion_weather">Погода</string>
+    <string name="hecker_motion_steps">Шаги</string>
+    <string name="hecker_motion_recent">Недавние приложения</string>
+    <string name="hecker_motion_notifications">Уведомлений: %1$d</string>
 </resources>

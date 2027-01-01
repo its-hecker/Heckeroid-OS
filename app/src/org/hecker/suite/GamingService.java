@@ -152,7 +152,7 @@ public final class GamingService extends Service implements GamingOverlay.Action
                 boolean changed=gameTask!=selected.id;
                 if(changed){stopFps();popups.clear();sessionGeneration++;worker.execute(session::end);}
                 boolean restyle=changed&&active;gameTask=selected.id;gamePackage=selected.pkg;activate();if(restyle)overlay.restyle();
-                if(changed){if(restyle)loadModes();getSystemService(NotificationManager.class).notify(31,notification());}
+                if(changed){if(restyle)loadModes(true);getSystemService(NotificationManager.class).notify(31,notification());}
             }else{pause();if(!previousVisible){gameTask=-1;gamePackage=null;popups.clear();
                 // Native task monitoring starts the next session. No idle foreground
                 // service, notification, telemetry or game restrictions remain.
@@ -171,7 +171,7 @@ public final class GamingService extends Service implements GamingOverlay.Action
         });
     }
     private void activate(){
-        if(!active){overlay.show();active=true;loadModes();getSystemService(NotificationManager.class).notify(31,notification());}
+        if(!active){overlay.show();active=true;loadModes(true);getSystemService(NotificationManager.class).notify(31,notification());}
         focusState(GamingPrefs.get(this).getBoolean("focus",false));danmakuState(danmakuEnabled());syncFps();sampleSession();updateStatus();
     }
     private void pause(){
@@ -246,7 +246,7 @@ public final class GamingService extends Service implements GamingOverlay.Action
             prefs.edit().putBoolean("focus_applied",wanted).apply();
         }catch(SecurityException e){Log.w("HeckerGaming","Focus access was revoked",e);}
     }
-    @Override public void panelChanged(boolean open){syncFps();if(open&&active&&!modePending)loadModes();}
+    @Override public void panelChanged(boolean open){syncFps();if(open&&active&&!modePending)loadModes(false);}
     @Override public boolean modeSupported(int mode){return !modePending&&mode>=1&&mode<=3&&supportedModes[mode];}
     @Override public int bypassState(){return bypass;}
     @Override public void toggle(String key){
@@ -300,13 +300,20 @@ public final class GamingService extends Service implements GamingOverlay.Action
     }
     @Override public boolean performanceSupported(){return modeSupported(2);}
     @Override public int gameMode(){return currentMode;}
-    private void loadModes(){
+    private void loadModes(boolean applySaved){
         int request=++modeGeneration;String pkg=gamePackage;modePending=true;
+        boolean shouldAutoApply=applySaved&&GamingPrefs.get(this).getBoolean("auto_apply_mode",true);
         worker.execute(()->{
             int actual=GamingPlatform.gameMode(this,pkg);
+            if(shouldAutoApply&&pkg!=null){
+                int saved=GamingPrefs.get(this).getInt("profile_"+pkg,-1);
+                if(saved>=1&&saved<=3&&saved!=actual&&GamingPlatform.gameMode(this,pkg,saved))
+                    actual=GamingPlatform.gameMode(this,pkg);
+            }
             boolean[] supported=new boolean[4];for(int i=1;i<=3;i++)supported[i]=GamingPlatform.modeSupported(this,pkg,i);
+            final int resolvedMode=actual;
             main.post(()->{if(destroyed||!active||request!=modeGeneration)return;
-                modePending=false;currentMode=actual;System.arraycopy(supported,0,supportedModes,0,4);overlay.refresh();});
+                modePending=false;currentMode=resolvedMode;System.arraycopy(supported,0,supportedModes,0,4);overlay.refresh();});
         });
     }
     @Override public void gameMode(int mode){
@@ -326,8 +333,13 @@ public final class GamingService extends Service implements GamingOverlay.Action
     @Override public void gameSpace(){startActivity(new Intent(this,GamingActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));}
     @Override public void clean(){
         if(!active||gamePackage==null)return;String protectedGame=gamePackage;
-        worker.execute(()->{try{int count=GamingPlatform.clean(this,protectedGame);main.post(()->toast(getString(R.string.gaming_clean_result,count)));}
-            catch(RuntimeException e){main.post(()->toast(getString(R.string.gaming_unavailable)));}});
+        worker.execute(()->{try{
+            GamingPlatform.CleanResult result=GamingPlatform.cleanDetailed(this,protectedGame);
+            String message=result.freedBytes>0
+                ?getString(R.string.gaming_clean_result_freed,result.count,android.text.format.Formatter.formatShortFileSize(this,result.freedBytes))
+                :getString(R.string.gaming_clean_result,result.count);
+            main.post(()->toast(message));
+        }catch(RuntimeException e){main.post(()->toast(getString(R.string.gaming_unavailable)));}});
     }
     @Override public void screenshot(){
         if(!active)return;overlay.captureHidden(true);
@@ -369,7 +381,7 @@ public final class GamingService extends Service implements GamingOverlay.Action
     @Override public int brightnessLevel(){return Float.isFinite(sessionBrightness)?Math.round(sessionBrightness*255):Settings.System.getInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS,128);}
     @Override public void brightness(float brightness){try{GamingPlatform.brightness(this,brightness);brightnessChanged=true;sessionBrightness=brightness;}catch(ReflectiveOperationException|RuntimeException e){toast(getString(R.string.gaming_unavailable));}}
     @Override public void onSharedPreferenceChanged(SharedPreferences prefs,String key){
-        if(destroyed||key==null||key.startsWith("hud_")||key.startsWith("panel_")||key.startsWith("handle_")||key.startsWith("profile_")||key.equals("focus_applied")||key.equals("danmaku_applied")||key.equals("danmaku_headsup"))return;
+        if(destroyed||key==null||key.startsWith("hud_")||key.startsWith("panel_")||key.startsWith("handle_")||key.startsWith("profile_")||key.startsWith("low_res_")||key.equals("auto_apply_mode")||key.equals("focus_applied")||key.equals("danmaku_applied")||key.equals("danmaku_headsup"))return;
         if(key.equals("enabled")&&!GamingPrefs.enabled(this)){stopSelf();return;}
         if(key.equals("added")||key.equals("excluded")||key.equals("automatic"))loadCatalog();
         else if(active){

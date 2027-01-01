@@ -69,6 +69,12 @@ public final class MotionFeedbackSettingsActivity extends Activity {
         position(options, R.string.motion_bar_horizontal, "hecker_motion_bar_x", -160, 160);
         position(options, R.string.motion_bar_vertical, "hecker_motion_bar_y", 0, 160);
         toggle(options, R.string.motion_media_events, "hecker_motion_media_events");
+        toggleDefault(options, R.string.motion_island_notifications, "hecker_motion_notifications", 1);
+        toggleDefault(options, R.string.motion_island_calls, "hecker_motion_calls", 1);
+        toggleDefault(options, R.string.motion_island_morph, "hecker_motion_morph", 1);
+        toggleDefault(options, R.string.motion_island_weather, "hecker_motion_weather", 0);
+        toggleDefault(options, R.string.motion_island_steps, "hecker_motion_steps", 0);
+        toggleDefault(options, R.string.motion_island_recent, "hecker_motion_recent", 0);
         page.addView(options);
         LinearLayout behavior = Ui.card(this);
         behavior.addView(Ui.text(this, getString(R.string.motion_feedback_behavior), 14, false));
@@ -91,11 +97,14 @@ public final class MotionFeedbackSettingsActivity extends Activity {
         }); parent.addView(slider);
     }
     private void toggle(LinearLayout parent, int title, String key) {
+        toggleDefault(parent, title, key, 1);
+    }
+    private void toggleDefault(LinearLayout parent, int title, String key, int fallback) {
         Switch control = new Switch(this);
         control.setText(title);
         control.setTextColor(getColor(R.color.hecker_foreground));
         control.setMinHeight(Ui.dp(this, 56));
-        control.setChecked(Settings.Secure.getInt(getContentResolver(), key, 1) != 0);
+        control.setChecked(Settings.Secure.getInt(getContentResolver(), key, fallback) != 0);
         control.setOnCheckedChangeListener((view, enabled) -> {
             if (!Settings.Secure.putInt(getContentResolver(), key, enabled ? 1 : 0)) {
                 control.setOnCheckedChangeListener(null);

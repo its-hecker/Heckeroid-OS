@@ -43,12 +43,13 @@ class MotionMusicLifecycleTests(unittest.TestCase):
  public void unregisterReceiver(BroadcastReceiver r){receivers.remove(r);}
  public void emit(Intent i){for(var e:new java.util.ArrayList<>(receivers.entrySet()))if(e.getValue().actions.contains(i.getAction()))e.getKey().onReceive(this,i);}
  public ContentResolver getContentResolver(){return resolver;}public android.content.res.Resources getResources(){return new android.content.res.Resources();}
- public String getString(int i,Object... args){return "music";}public String getPackageName(){return "com.android.systemui";}public void sendBroadcastAsUser(Intent i,android.os.UserHandle u){}
+ public String getString(int i,Object... args){return "music";}public String getPackageName(){return "com.android.systemui";}public void sendBroadcastAsUser(Intent i,android.os.UserHandle u){}public void startActivity(Intent i){}
 }''',
 'android/content/IntentFilter.java': 'package android.content;public class IntentFilter{public java.util.Set<String> actions=new java.util.HashSet<>();public IntentFilter(String a){actions.add(a);}public void addAction(String a){actions.add(a);}}',
 'android/content/Intent.java': '''package android.content;public class Intent{
+ public static int FLAG_ACTIVITY_NEW_TASK=0x10000000;
  public static String ACTION_USER_SWITCHED="user",ACTION_CONFIGURATION_CHANGED="config",ACTION_SCREEN_OFF="off",ACTION_SCREEN_ON="on";public final String action;public java.util.Map<String,Object> extra=new java.util.HashMap<>();public Intent(String a){action=a;}public String getAction(){return action;}
- public Intent setPackage(String p){return this;}public Intent putExtra(String k,Object v){extra.put(k,v);return this;}
+ public Intent setPackage(String p){return this;}public Intent addFlags(int f){return this;}public Intent putExtra(String k,Object v){extra.put(k,v);return this;}
  public int getIntExtra(String k,int d){return extra.containsKey(k)?((Number)extra.get(k)).intValue():d;}public long getLongExtra(String k,long d){return extra.containsKey(k)?((Number)extra.get(k)).longValue():d;}
  public String getStringExtra(String k){return (String)extra.get(k);}public <T>T getParcelableExtra(String k,Class<T> c){return c.cast(extra.get(k));}
 }''',
@@ -61,12 +62,15 @@ class MotionMusicLifecycleTests(unittest.TestCase):
  public static class LayoutParams{public static int FLAG_NOT_FOCUSABLE=8,FLAG_NOT_TOUCHABLE=16,FLAG_NOT_TOUCH_MODAL=32,FLAG_LAYOUT_IN_SCREEN=256,LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER=2;public int width,height,flags,gravity,x,y,layoutInDisplayCutoutMode;public LayoutParams(int w,int h,int type,int flags,int format){width=w;height=h;this.flags=flags;}public void setFitInsetsTypes(int t){}public void setTitle(String s){}public void setTrustedOverlay(){}}
 }''',
 'android/app/Dialog.java': 'package android.app;public class Dialog{public boolean showing=true;public Runnable dismissed;public void dismiss(){showing=false;if(dismissed!=null)dismissed.run();}}',
+'android/app/PendingIntent.java': 'package android.app;public class PendingIntent{public static class CanceledException extends Exception{}public void send()throws CanceledException{}}',
+'android/app/RemoteInput.java': 'package android.app;public class RemoteInput{public String getResultKey(){return "reply";}}',
 'com/android/systemui/hecker/HeckerMotionMediaDialog.java': 'package com.android.systemui.hecker;public class HeckerMotionMediaDialog{public static android.app.Dialog last;public static android.app.Dialog show(android.content.Context c,android.media.session.MediaSession.Token t,Runnable r){last=new android.app.Dialog();last.dismissed=r;return last;}}',
-'com/android/systemui/hecker/MotionIslandView.java': 'package com.android.systemui.hecker;public class MotionIslandView extends android.view.View{public static MotionIslandView last;public MotionIslandView(android.content.Context c){last=this;}public void update(HeckerQsMedia.Snapshot m,String l,boolean a){}public void stop(){}}',
+'com/android/systemui/hecker/HeckerMotionIslandDialog.java': 'package com.android.systemui.hecker;public class HeckerMotionIslandDialog{public static class CallActions{public CallActions(android.app.PendingIntent a,android.app.PendingIntent d,android.app.PendingIntent h){}}public static class ReplyAction{public ReplyAction(android.app.PendingIntent i,android.app.RemoteInput r,CharSequence l){}}public interface Callbacks{void onDismissed();void onClearEvent(String k);void onOpenContent(String k);void onLaunchPackage(String p);}public static android.app.Dialog show(android.content.Context c,MotionIslandEvents.PillEvent e,int n,CallActions ca,ReplyAction ra,java.util.List<MotionIslandEvents.RecentEntry> rec,boolean m,Callbacks cb){android.app.Dialog d=new android.app.Dialog();d.dismissed=cb::onDismissed;return d;}}',
+'com/android/systemui/hecker/MotionIslandView.java': 'package com.android.systemui.hecker;public class MotionIslandView extends android.view.View{public static MotionIslandView last;public static String lastEvent;public static int lastBadge;public MotionIslandView(android.content.Context c){last=this;}public void update(HeckerQsMedia.Snapshot m,String l,boolean a){lastEvent=null;lastBadge=0;}public void updateEvent(String l,int b,int c,boolean cp,boolean o,boolean sb,boolean a){lastEvent=l;lastBadge=b;}public void stop(){}}',
 'com/android/systemui/hecker/MotionAstronautView.java': 'package com.android.systemui.hecker;public class MotionAstronautView extends android.view.View{public static int anchor,direction,action,character;public MotionAstronautView(android.content.Context c){}public void setAnchorOffset(int x){anchor=x;}public void update(MotionIslandState s,boolean animate){direction=s.direction;action=s.action;character=s.character;}public void stop(){}}',
         })
         sources['android/os/UserHandle.java'] = sources['android/os/UserHandle.java'].replace('public int id;', 'public static int USER_ALL=-1;public int id;')
-        names = ('playing play paused pause skipped next previous_done previous volume volume_up volume_down forward rewind track_mode volume_mode seek_mode').split()
+        names = ('playing play paused pause skipped next previous_done previous volume volume_up volume_down forward rewind track_mode volume_mode seek_mode weather steps recent').split()
         sources['com/android/systemui/res/R.java'] = 'package com.android.systemui.res;public class R{public static class string{' + ''.join('public static int hecker_motion_'+n+'=1;' for n in names) + '}}'
         sources['com/android/systemui/hecker/LifecycleTest.java'] = r'''
 package com.android.systemui.hecker;
@@ -121,6 +125,16 @@ public class LifecycleTest{
   check(MotionAstronautView.anchor==70);
   check(c.windows.views.entrySet().stream().anyMatch(e->e.getKey() instanceof MotionIslandView&&e.getValue().y==42));
   check(c.windows.views.entrySet().stream().anyMatch(e->e.getKey() instanceof MotionAstronautView&&e.getValue().y==95));
+  c.emit(new Intent("com.android.systemui.HECKER_ISLAND_EVENT").putExtra("event_type","notification").putExtra("key","n1").putExtra("title","Chat").putExtra("text","Hello"));
+  check("Chat".equals(MotionIslandView.lastEvent)&&MotionIslandView.lastBadge==1);
+  c.emit(new Intent("com.android.systemui.HECKER_ISLAND_EVENT").putExtra("event_type","notification").putExtra("key","n2").putExtra("title","Bank").putExtra("text","Your OTP code is 482913"));
+  check("482 913".equals(MotionIslandView.lastEvent)&&MotionIslandView.lastBadge==2);
+  c.emit(new Intent("com.android.systemui.HECKER_ISLAND_EVENT").putExtra("event_type","call").putExtra("key","c1").putExtra("package","org.telegram.messenger").putExtra("title","Telegram").putExtra("incoming",1));
+  check("Telegram".equals(MotionIslandView.lastEvent));
+  c.emit(new Intent("com.android.systemui.HECKER_ISLAND_EVENT").putExtra("event_type","call_ended").putExtra("key","c1"));
+  check("482 913".equals(MotionIslandView.lastEvent));
+  c.emit(new Intent("com.android.systemui.HECKER_ISLAND_EVENT").putExtra("event_type","clear"));
+  check(MotionIslandView.lastEvent==null);
   host.close();check(c.windows.views.isEmpty()&&m.callbacks.isEmpty()&&c.receivers.isEmpty()&&c.manager.listeners.isEmpty()&&c.resolver.observers.isEmpty());
   SystemClock.now+=10000;Handler.due();check(c.windows.views.isEmpty());
   System.out.println("Motion music coordinator: "+checks+" checks PASS");
@@ -128,5 +142,6 @@ public class LifecycleTest{
 }'''
         java_run(sources, [ROOT/'framework/motionisland/HeckerMotionIsland.java',
                           ROOT/'framework/motionisland/MotionIslandState.java',
+                          ROOT/'framework/motionisland/MotionIslandEvents.java',
                           ROOT/'framework/qs/HeckerQsMedia.java', ROOT/'framework/qs/MusicSessionPolicy.java'],
                  'com.android.systemui.hecker.LifecycleTest')

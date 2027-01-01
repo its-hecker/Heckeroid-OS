@@ -67,7 +67,7 @@ public final class GamingActivity extends Activity implements SharedPreferences.
         generation++;main.removeCallbacksAndMessages(null);GamingPrefs.get(this).unregisterOnSharedPreferenceChangeListener(this);worker.shutdownNow();super.onDestroy();
     }
     @Override public void onSharedPreferenceChanged(SharedPreferences prefs,String key){
-        if(key!=null&&visible&&!key.startsWith("session_")&&!key.startsWith("hud_")&&!key.startsWith("panel_")&&!key.startsWith("handle_")&&!key.equals("focus_applied")){
+        if(key!=null&&visible&&!key.startsWith("session_")&&!key.startsWith("hud_")&&!key.startsWith("panel_")&&!key.startsWith("handle_")&&!key.startsWith("low_res_")&&!key.equals("auto_apply_mode")&&!key.equals("focus_applied")){
             main.removeCallbacks(refresh);main.post(refresh);
         }
     }
@@ -181,10 +181,46 @@ public final class GamingActivity extends Activity implements SharedPreferences.
         launch.setMargins(GamingUi.dp(this,16),0,GamingUi.dp(this,16),GamingUi.dp(this,16));hero.addView(play,launch);
         hero.setOnLongClickListener(v -> {
             HeckerChoiceSheet.show(this, app.label, new String[]{getString(R.string.gaming_remove)},
-                    which -> GamingPrefs.include(this,app.info.packageName,false));
+                    which -> {
+                        String pkg = app.info.packageName;
+                        worker.execute(() -> GamingPlatform.setLowResolution(this, pkg, false, false));
+                        GamingPrefs.include(this, pkg, false);
+                    });
             return true;
         });
-        return hero;
+        LinearLayout card = GamingUi.column(this);
+        card.addView(hero);
+        GamingUi.gap(card, 10);
+        LinearLayout lowResCard = GamingUi.card(this), row = GamingUi.row(this), copy = GamingUi.column(this);
+        copy.addView(GamingUi.text(this, getString(R.string.gaming_low_resolution), 15, GamingUi.TEXT, true));
+        GamingUi.gap(copy, 4);
+        copy.addView(GamingUi.text(this, getString(R.string.gaming_low_resolution_summary), 12, GamingUi.MUTED, false));
+        GamingUi.weighted(row, copy);
+        Switch lowRes = new Switch(this);
+        lowRes.setContentDescription(getString(R.string.gaming_low_resolution));
+        lowRes.setChecked(GamingPrefs.get(this).getBoolean("low_res_" + app.info.packageName, false));
+        lowRes.setThumbTintList(ColorStateList.valueOf(GamingUi.accent(this)));
+        lowRes.setOnCheckedChangeListener((button, enabled) -> {
+            String pkg = app.info.packageName;
+            lowRes.setEnabled(false);
+            worker.execute(() -> {
+                boolean changed = GamingPlatform.setLowResolution(this, pkg, enabled, true);
+                runOnUiThread(() -> {
+                    if (isDestroyed()) return;
+                    lowRes.setEnabled(true);
+                    if (changed) toast(R.string.gaming_low_resolution_restart);
+                    else if (!GamingPlatform.lowResolutionSupported(this, pkg)) {
+                        lowRes.setOnCheckedChangeListener(null);
+                        lowRes.setChecked(false);
+                        toast(R.string.gaming_low_resolution_unavailable);
+                    }
+                });
+            });
+        });
+        row.addView(lowRes);
+        lowResCard.addView(row);
+        card.addView(lowResCard);
+        return card;
     }
     private interface Change{void set(boolean value);}
     private void playGame(String packageName){
@@ -211,6 +247,7 @@ public final class GamingActivity extends Activity implements SharedPreferences.
     }
     private void tools(){
         toggle(R.string.gaming_auto,R.string.gaming_auto_summary,GamingPrefs.get(this).getBoolean("automatic",true),v->GamingPrefs.get(this).edit().putBoolean("automatic",v).apply());
+        toggle(R.string.gaming_auto_apply_mode,R.string.gaming_auto_apply_mode_summary,GamingPrefs.get(this).getBoolean("auto_apply_mode",true),v->GamingPrefs.get(this).edit().putBoolean("auto_apply_mode",v).apply());
         toggle(R.string.gaming_hide_launcher,R.string.gaming_hide_launcher_summary,GamingPrefs.get(this).getBoolean("hide_from_launcher",true),v->GamingPrefs.get(this).edit().putBoolean("hide_from_launcher",v).apply());
         toggle(R.string.gaming_enable,0,GamingPrefs.enabled(this),this::setEnabled);
         toggle(R.string.gaming_fps_toggle,R.string.gaming_fps_summary,GamingPrefs.get(this).getBoolean("fps",true),v->GamingPrefs.get(this).edit().putBoolean("fps",v).apply());
