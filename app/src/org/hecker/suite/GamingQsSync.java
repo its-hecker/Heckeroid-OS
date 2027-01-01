@@ -274,7 +274,7 @@ final class GamingQsSync {
                 default:
                     return false;
             }
-        } catch (CameraAccessException | SecurityException | RuntimeException e) {
+        } catch (CameraAccessException | RuntimeException e) {
             return false;
         }
     }
